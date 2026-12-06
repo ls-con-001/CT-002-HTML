@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Latent Space — Card Converter</title>
+  <link rel="icon" type="image/x-icon" href="/assets/goldendot.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mal-icon" aria-label="Mal circle">
+        <svg width="50" height="50">
+          <circle fill="ffbf00"/>
+        </svg></div>
+      <div>
+        <div class="eyebrow">LATENT SPACE // MULTI-PLATFORM CARD CONVERTER</div>
+        <h1>Character Card Converter</h1>
+        <p>Saucepan / JanitorAI - JanitorAI / Saucepan</p>
+      </div>
+    </div>
+    <div class="status"><span></span> LOCAL / NO SERVER</div>
+  </header>
+
+  <main>
+    <section class="panel intro">
+      <div>
+        <h2>One source. Multiple platform outputs.</h2>
+        <p class="mono">This prototype follows the field mappings and test structures documented in the Latent Space vault. It does not connect to or upload to either platform.</p>
+      </div>
+      <div class="actions">
+        <button id="loadExample" class="ghost">Load example</button>
+        <button id="clearAll" class="danger">Clear</button>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Tool sections">
+      <button class="tab active" data-tab="source">01 · Source</button>
+      <button class="tab" data-tab="outputs">02 · Outputs</button>
+      <button class="tab" data-tab="json">03 · JSON</button>
+    </nav>
+
+    <section id="source" class="tab-panel active">
+      <div class="grid two">
+        <article class="panel">
+          <div class="panel-head">
+            <div><span class="kicker">CANONICAL</span><h2>Character source</h2></div>
+            <span class="hint">Paste your text</span>
+          </div>
+          <textarea id="sourceText" spellcheck="false" placeholder="Paste your canonical character card here…
+
+IDENTITY
+Full name: John Doe
+Aliases: …
+Age: …
+...
+SETTING:
+Modern day. London.
+Vibe: …"></textarea>
+          <div class="button-row">
+            <button id="parseSource">Parse source</button>
+            <button id="copySource" class="ghost">Copy source</button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div><span class="kicker">NORMALIZED</span><h2>Core fields</h2></div>
+            <span class="hint">Editable before export</span>
+          </div>
+          <div id="normalizedFields" class="field-grid"></div>
+        </article>
+      </div>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div><span class="kicker">PLATFORM DATA</span><h2>Fields not safely inferred</h2></div>
+          <span class="hint">These stay explicit rather than being guessed</span>
+        </div>
+        <div class="grid two">
+          <div class="stack">
+            <label>Tags <span class="limit">JAI: 10 · Saucepan: 26</span>
+              <textarea id="tags" placeholder="male, original character, angst"></textarea>
+            </label>
+            <label>Fandom tags <span class="limit">Saucepan: 3 max</span>
+              <textarea id="fandomTags" placeholder="Call of Duty"></textarea>
+            </label>
+            <label>Content rating
+              <select id="rating">
+                <option value="Limitless">Limitless (NSFW)</option>
+                <option value="Limited">Limited (SFW)</option>
+              </select>
+            </label>
+          </div>
+          <div class="stack">
+            <label>Image URL <span class="hint-inline">optional</span>
+              <input id="imageUrl" placeholder="https://…">
+            </label>
+            <label>Short description / hook <span class="limit">Saucepan: 140 chars</span>
+              <input id="shortDescription" maxlength="140" placeholder="Short hook line">
+            </label>
+            <label>Creator
+              <input id="creator" value="@username">
+            </label>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="outputs" class="tab-panel">
+      <div class="output-tabs">
+        <button class="output-tab active" data-output="jai">JANITORAI</button>
+        <button class="output-tab" data-output="saucepan">SAUCEPAN</button>
+      </div>
+
+      <div id="jai" class="output-panel active">
+        <div class="panel output-intro">
+          <div><span class="kicker">JANITORAI</span><h2>Copy-ready creator fields</h2><p>JAI does not import cards, so this view is designed around field-by-field copy/paste.</p></div>
+          <button id="copyJaiAll" class="primary">Copy all JAI fields</button>
+        </div>
+        <div id="jaiFields" class="output-grid"></div>
+        <article class="panel">
+          <div class="panel-head"><div><span class="kicker">EXPORT</span><h2>Character Card V2 JSON</h2></div><button id="downloadJai" class="ghost">Download JSON</button></div>
+          <textarea id="jaiJson" class="codebox" readonly></textarea>
+        </article>
+      </div>
+
+      <div id="saucepan" class="output-panel">
+        <div class="panel output-intro">
+          <div><span class="kicker">SAUCEPAN</span><h2>Copy-ready creator fields</h2><p>Uses the documented Saucepan field names and the JAI ↔ Saucepan mapping notes in the vault.</p></div>
+          <button id="copySaucepanAll" class="primary">Copy all Saucepan fields</button>
+        </div>
+        <div id="saucepanFields" class="output-grid"></div>
+        <article class="panel">
+          <div class="panel-head"><div><span class="kicker">EXPORT</span><h2>Saucepan JSON</h2></div><button id="downloadSaucepan" class="ghost">Download JSON</button></div>
+          <textarea id="saucepanJson" class="codebox" readonly></textarea>
+        </article>
+      </div>
+    </section>
+
+    <section id="json" class="tab-panel">
+      <article class="panel">
+        <div class="panel-head">
+          <div><span class="kicker">IMPORT</span><h2>Import an existing card JSON</h2></div>
+          <span class="hint">Supports detected JAI V2 or Saucepan-style JSON</span>
+        </div>
+        <textarea id="importJson" class="codebox" placeholder='Paste JSON here…'></textarea>
+        <div class="button-row">
+          <button id="importCard">Import JSON</button>
+          <button id="downloadText" class="ghost">Download all fields as TXT</button>
+        </div>
+        <div id="importStatus" class="notice" hidden></div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>LATENT SPACE</span>
+    <span>Prototype · local only · no repository changes</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

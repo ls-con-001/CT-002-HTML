@@ -1,4 +1,3 @@
-# CT-002-HTML
 # Latent Space Character Card Converter — prototype
 This is a local, dependency-free HTML/CSS/JS prototype based on the current (06/Dec/26) research for:
 

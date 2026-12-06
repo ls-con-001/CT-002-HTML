@@ -1,165 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Latent Space — Card Converter</title>
-  <link rel="icon" type="image/x-icon" href="/assets/goldendot.ico">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="JanitorAI and Saucepan character card converter">
+<title>Latent Space — Character Card Converter</title>
+<link rel="icon" href="assets/goldendot.ico"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="mal-icon" aria-label="Mal circle">
-        <svg width="50" height="50">
-          <circle fill="ffbf00"/>
-        </svg></div>
-      <div>
-        <div class="eyebrow">LATENT SPACE // MULTI-PLATFORM CARD CONVERTER</div>
-        <h1>Character Card Converter</h1>
-        <p>Saucepan / JanitorAI - JanitorAI / Saucepan</p>
-      </div>
-    </div>
-    <div class="status"><span></span> LOCAL / NO SERVER</div>
-  </header>
-
-  <main>
-    <section class="panel intro">
-      <div>
-        <h2>One source. Multiple platform outputs.</h2>
-        <p class="mono">This prototype follows the field mappings and test structures documented in the Latent Space vault. It does not connect to or upload to either platform.</p>
-      </div>
-      <div class="actions">
-        <button id="loadExample" class="ghost">Load example</button>
-        <button id="clearAll" class="danger">Clear</button>
-      </div>
-    </section>
-
-    <nav class="tabs" aria-label="Tool sections">
-      <button class="tab active" data-tab="source">01 · Source</button>
-      <button class="tab" data-tab="outputs">02 · Outputs</button>
-      <button class="tab" data-tab="json">03 · JSON</button>
-    </nav>
-
-    <section id="source" class="tab-panel active">
-      <div class="grid two">
-        <article class="panel">
-          <div class="panel-head">
-            <div><span class="kicker">CANONICAL</span><h2>Character source</h2></div>
-            <span class="hint">Paste your text</span>
-          </div>
-          <textarea id="sourceText" spellcheck="false" placeholder="Paste your canonical character card here…
-
-IDENTITY
-Full name: John Doe
-Aliases: …
-Age: …
-...
-SETTING:
-Modern day. London.
-Vibe: …"></textarea>
-          <div class="button-row">
-            <button id="parseSource">Parse source</button>
-            <button id="copySource" class="ghost">Copy source</button>
-          </div>
-        </article>
-
-        <article class="panel">
-          <div class="panel-head">
-            <div><span class="kicker">NORMALIZED</span><h2>Core fields</h2></div>
-            <span class="hint">Editable before export</span>
-          </div>
-          <div id="normalizedFields" class="field-grid"></div>
-        </article>
-      </div>
-
-      <article class="panel">
-        <div class="panel-head">
-          <div><span class="kicker">PLATFORM DATA</span><h2>Fields not safely inferred</h2></div>
-          <span class="hint">These stay explicit rather than being guessed</span>
-        </div>
-        <div class="grid two">
-          <div class="stack">
-            <label>Tags <span class="limit">JAI: 10 · Saucepan: 26</span>
-              <textarea id="tags" placeholder="male, original character, angst"></textarea>
-            </label>
-            <label>Fandom tags <span class="limit">Saucepan: 3 max</span>
-              <textarea id="fandomTags" placeholder="Call of Duty"></textarea>
-            </label>
-            <label>Content rating
-              <select id="rating">
-                <option value="Limitless">Limitless (NSFW)</option>
-                <option value="Limited">Limited (SFW)</option>
-              </select>
-            </label>
-          </div>
-          <div class="stack">
-            <label>Image URL <span class="hint-inline">optional</span>
-              <input id="imageUrl" placeholder="https://…">
-            </label>
-            <label>Short description / hook <span class="limit">Saucepan: 140 chars</span>
-              <input id="shortDescription" maxlength="140" placeholder="Short hook line">
-            </label>
-            <label>Creator
-              <input id="creator" value="@username">
-            </label>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section id="outputs" class="tab-panel">
-      <div class="output-tabs">
-        <button class="output-tab active" data-output="jai">JANITORAI</button>
-        <button class="output-tab" data-output="saucepan">SAUCEPAN</button>
-      </div>
-
-      <div id="jai" class="output-panel active">
-        <div class="panel output-intro">
-          <div><span class="kicker">JANITORAI</span><h2>Copy-ready creator fields</h2><p>JAI does not import cards, so this view is designed around field-by-field copy/paste.</p></div>
-          <button id="copyJaiAll" class="primary">Copy all JAI fields</button>
-        </div>
-        <div id="jaiFields" class="output-grid"></div>
-        <article class="panel">
-          <div class="panel-head"><div><span class="kicker">EXPORT</span><h2>Character Card V2 JSON</h2></div><button id="downloadJai" class="ghost">Download JSON</button></div>
-          <textarea id="jaiJson" class="codebox" readonly></textarea>
-        </article>
-      </div>
-
-      <div id="saucepan" class="output-panel">
-        <div class="panel output-intro">
-          <div><span class="kicker">SAUCEPAN</span><h2>Copy-ready creator fields</h2><p>Uses the documented Saucepan field names and the JAI ↔ Saucepan mapping notes in the vault.</p></div>
-          <button id="copySaucepanAll" class="primary">Copy all Saucepan fields</button>
-        </div>
-        <div id="saucepanFields" class="output-grid"></div>
-        <article class="panel">
-          <div class="panel-head"><div><span class="kicker">EXPORT</span><h2>Saucepan JSON</h2></div><button id="downloadSaucepan" class="ghost">Download JSON</button></div>
-          <textarea id="saucepanJson" class="codebox" readonly></textarea>
-        </article>
-      </div>
-    </section>
-
-    <section id="json" class="tab-panel">
-      <article class="panel">
-        <div class="panel-head">
-          <div><span class="kicker">IMPORT</span><h2>Import an existing card JSON</h2></div>
-          <span class="hint">Supports detected JAI V2 or Saucepan-style JSON</span>
-        </div>
-        <textarea id="importJson" class="codebox" placeholder='Paste JSON here…'></textarea>
-        <div class="button-row">
-          <button id="importCard">Import JSON</button>
-          <button id="downloadText" class="ghost">Download all fields as TXT</button>
-        </div>
-        <div id="importStatus" class="notice" hidden></div>
-      </article>
-    </section>
-  </main>
-
-  <footer>
-    <span>LATENT SPACE</span>
-    <span>Prototype · local only · no repository changes</span>
-  </footer>
-
-  <script src="script.js"></script>
-</body>
-</html>
+<header class="topbar"><div class="brand"><div class="mal-icon" aria-label="Mal circle placeholder">MAL</div><div><div class="eyebrow">LATENT SPACE // CARD CONVERTER</div><h1>Character Card Converter</h1><p>JanitorAI ↔ Saucepan</p></div></div><div class="status"><span></span> GITHUB PAGES</div></header>
+<main>
+<section class="panel intro"><div><h2>Convert between JanitorAI and Saucepan</h2><p>Simple field-based conversion. No Latent Space character templates required.</p></div><button id="clearAll" class="ghost">Clear</button></section>
+<nav class="mode-tabs"><button class="mode-tab active" data-mode="jai2saucepan">JAI → Saucepan</button><button class="mode-tab" data-mode="saucepan2jai">Saucepan2JAI</button></nav>
+<section id="jai2saucepan" class="mode-panel active">
+<div class="panel"><div class="panel-head"><div><span class="kicker">JANITORAI INPUT</span><h2>Character fields</h2></div><span class="hint">Required fields are marked *</span></div>
+<form id="jaiForm" novalidate><div class="field-grid">
+<label class="full">Image <span class="optional">optional · URL</span><input id="jaiImage" type="url" placeholder="https://…"></label>
+<label>Title <span class="required">*</span><input id="jaiTitle" required placeholder="Character title"></label>
+<label>Chat Name <span class="optional">optional</span><input id="jaiChatName" placeholder="Name shown in chat"></label>
+<label class="full">Bio <span class="required">*</span><textarea id="jaiBio" required placeholder="Character bio…"></textarea></label>
+<label>Tags <span class="required">*</span><input id="jaiTags" required placeholder="male, angst, romance, …"></label>
+<div class="rating-field"><div class="field-label">Content Rating <span class="required">*</span></div><div class="rating-switch"><button type="button" class="rating-option active" data-rating="Limited">Limited <small>(Minors)</small></button><button type="button" class="rating-option" data-rating="Limitless">Limitless <small>(Adults)</small></button></div><input id="jaiRating" type="hidden" value="Limited"></div>
+<label class="full">Personality <span class="required">*</span><textarea id="jaiPersonality" required placeholder="Personality, traits, behavior, speech style…"></textarea></label>
+<label class="full">Scenario <span class="optional">optional</span><textarea id="jaiScenario" placeholder="Roleplay setting and circumstances…"></textarea></label>
+<label class="full">Initial Message <span class="required">*</span><span class="field-help">Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></span><textarea id="jaiInitialMessage" class="message" required placeholder="The character's first message…"></textarea></label>
+<label class="full">Example Dialogs <span class="optional">optional</span><textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.\n{{user}}: Hi."></textarea></label>
+</div><div class="button-row"><button type="submit" class="primary">Convert to Saucepan</button></div><div id="jaiStatus" class="notice" hidden></div></form></div>
+<section id="saucepanResult" class="result-section" hidden><div class="panel output-intro"><div><span class="kicker">SAUCEPAN OUTPUT</span><h2>Converted Saucepan card</h2><p>The JSON uses the Saucepan card structure.</p></div><button id="copySaucepan" class="primary">Copy Saucepan JSON</button></div><div class="panel"><div class="panel-head"><div><span class="kicker">JSON</span><h2>Full Saucepan format</h2></div><button id="downloadSaucepan" class="ghost">Download JSON</button></div><textarea id="saucepanOutput" class="codebox" readonly></textarea></div></section>
+</section>
+<section id="saucepan2jai" class="mode-panel">
+<div class="panel"><div class="panel-head"><div><span class="kicker">SAUCEPAN INPUT</span><h2>Saucepan JSON</h2></div><span class="hint">Paste a full Saucepan JSON card</span></div><textarea id="saucepanInput" class="codebox large" placeholder="Paste the full Saucepan JSON here…"></textarea><div class="button-row"><button id="convertToJai" class="primary">Convert to JAI</button><button id="formatSaucepan" class="ghost">Format JSON</button><button id="clearSaucepanInput" class="ghost">Clear</button></div><div id="saucepanStatus" class="notice" hidden></div></div>
+<section id="jaiResult" class="result-section" hidden><div class="panel output-intro"><div><span class="kicker">JANITORAI OUTPUT</span><h2>Converted JAI fields</h2><p>Formatted for the JanitorAI creator fields.</p></div><button id="copyJai" class="primary">Copy JAI Fields</button></div><div id="jaiOutputFields" class="output-grid"></div><div class="panel"><div class="panel-head"><div><span class="kicker">CHARACTER CARD V2</span><h2>JAI JSON</h2></div><button id="downloadJai" class="ghost">Download JSON</button></div><textarea id="jaiJsonOutput" class="codebox" readonly></textarea></div></section>
+</section></main>
+<footer><span>LATENT SPACE</span><span>CT-002-HTML · browser-side conversion</span></footer>
+<script src="script.js"></script>
+</body></html>

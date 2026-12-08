@@ -4,7 +4,7 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="description" content="JanitorAI and Saucepan character card converter"/>
-    <title>Latent Space — Character Card Converter</title>
+    <title>LS - Character Card Converter</title>
     <link rel="icon" href="assets/goldendot.ico"/>
     <link rel="stylesheet" href="styles.css"/>
   </head>
@@ -33,6 +33,7 @@
         <button class="mode-tab active" data-mode="jai2saucepan">
           JAI2Saucepan</button>
         <button class="mode-tab" data-mode="saucepan2jai">Saucepan2JAI</button>
+        <button class="mode-tab" data-mode="presets">Presets</button>
       </nav>
       <section id="jai2saucepan" class="mode-panel active">
         <div class="panel">
@@ -49,17 +50,6 @@
               <label>Chat Name <span class="optional">optional</span><input id="jaiChatName" placeholder="Name shown in chat"/></label>
               <label class="full">Bio <span class="required">*</span><textarea id="jaiBio" required placeholder="Character bio…"></textarea></label>
               <label>Tags <span class="required">*</span><input id="jaiTags" required placeholder="male, angst, romance, …"/></label>
-              <div class="rating-field">
-                <div class="field-label">
-                  Content Rating <span class="required">*</span>
-                </div>
-                <div class="rating-switch">
-                  <button type="button" class="rating-option active" data-rating="Limited">Limited <small>(SFW)</small></button>
-                  <button type="button" class="rating-option" data-rating="Limitless">Limitless <small>(NSFW)</small>
-                  </button>
-                </div>
-                <input id="jaiRating" type="hidden" value="Limited" />
-              </div>
               <label class="full">Personality <span class="required">*</span><textarea id="jaiPersonality" required placeholder="Personality, traits, behavior, speech style…"></textarea>
               </label>
               <label class="full">Scenario <span class="optional">optional</span><textarea id="jaiScenario" placeholder="Roleplay setting and circumstances…"></textarea>
@@ -70,6 +60,13 @@
               </label>
               <label class="full">Example Dialogs <span class="optional">optional</span>
                 <textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.\n{{user}}: Hi."></textarea>
+              </label>
+            </div>
+            <div class="field-grid preset-convert-row">
+              <label class="full">Saucepan Preset <span class="optional">optional · applied to the final JSON</span>
+                <select id="jaiPresetSelect">
+                  <option value="">Default Saucepan options</option>
+                </select>
               </label>
             </div>
             <div class="button-row">
@@ -138,6 +135,51 @@
             </div>
             <textarea id="jaiJsonOutput" class="codebox" readonly></textarea>
           </div>
+        </section>
+      </section>
+      <section id="presets" class="mode-panel">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="kicker">LOCAL PRESETS</span>
+              <h2>Saucepan presets</h2>
+              <p>Create reusable Saucepan options for your final JSON. Presets are stored only in this browser.</p>
+            </div>
+          </div>
+          <div class="notice persistent-warning">⚠️ Presets use this browser's local storage. Clearing site/browser data can remove them. They are not uploaded or synced anywhere.</div>
+          <div class="field-grid">
+            <label>Preset Name <span class="required">*</span><input id="presetName" placeholder="e.g. Longform RP"/></label>
+            <label>External Model Policy
+              <select id="presetPolicy">
+                <option value="internal_only">Native Models Only</option>
+                <option value="custom_and_vetted">Vetted Providers</option>
+                <option value="vetted_only">Custom Providers</option>
+              </select>
+            </label>
+            <label class="full">Formatting Instructions <span class="optional">optional</span>
+              <textarea id="presetFormatting" placeholder="Optional response format instructions…"></textarea>
+            </label>
+            <label class="full">Advanced Prompt <span class="optional">optional</span>
+              <textarea id="presetAdvanced" placeholder="Optional advanced prompt…"></textarea>
+            </label>
+            <div class="field-label">Open Definition
+              <div class="pill-switch" id="presetOpenDefinition" role="group" aria-label="Open Definition">
+                <button type="button" data-value="true" class="active">Yes</button>
+                <button type="button" data-value="false">No</button>
+              </div>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="savePreset" class="primary">Save Preset</button>
+            <button id="newPreset" class="ghost">New / Clear</button>
+          </div>
+          <div id="presetStatus" class="notice" hidden></div>
+        </div>
+        <section class="panel preset-list-panel">
+          <div class="panel-head">
+            <div><span class="kicker">STORED LOCALLY</span><h2>Your presets</h2></div>
+          </div>
+          <div id="presetList" class="preset-list"></div>
         </section>
       </section>
     </main>

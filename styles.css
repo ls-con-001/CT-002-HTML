@@ -401,6 +401,10 @@ select:focus {
 .preset-list-panel {
   margin-top: 18px;
 }
+.preset-convert-row {
+  display: grid;
+  margin-top: 18px;
+}
 .preset-list {
   display: grid;
   gap: 10px;
@@ -425,6 +429,11 @@ select:focus {
   margin-top: 5px;
   color: var(--muted);
   font: 10px/1.4 monospace;
+}
+.field-grid,
+#presetName,
+#presetPolicy {
+  margin-top: 18px;
 }
 .empty {
   padding: 18px 0;

@@ -49,13 +49,8 @@ body {
 .mal-icon {
   width: 54px;
   height: 54px;
-  border: 2px dashed var(--amber);
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  color: var(--amber);
-  font: 700 9px/1 monospace;
-  letter-spacing: 1.5px;
 }
 .eyebrow,
 .kicker {

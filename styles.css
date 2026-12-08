@@ -9,6 +9,21 @@
   --line-strong: rgba(255, 191, 0, 0.45);
   --muted: #7f8ba0;
   --radius: 12px;
+  --headers {font-family: "Space Grotesk", sans-serif; font-optical-sizing: auto; font-weight: 600; font-style: normal;}
+  --body-text {font-family: "Manrope", sans-serif; font-optical-sizing: auto; font-weight: 400; font-style: normal;}
+  --mono {font-family: "Space Mono", monospace; font-weight: 400; font-style: normal;}
+}
+@font-face {
+  font-family: "Space Grotesk", sans-serif;
+  src: url(/assets/Fonts/Space-Grotesk);
+}
+@font-face {
+  font-family: "Manrope", sans-serif;
+  src: url(/assets/Fonts/Manrope);
+}
+@font-face {
+  font-family: "Space Mono", monospace;
+  src: url(/assets/Fonts/Space-Mono);
 }
 * {
   box-sizing: border-box;
@@ -61,7 +76,7 @@ body {
 h1,
 h2 {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--headers);
 }
 h1 {
   font-size: clamp(20px, 3vw, 30px);
@@ -75,11 +90,13 @@ h2 {
 }
 p {
   color: var(--muted);
+  font-family: var(--body-text);
   font-size: 13px;
   line-height: 1.55;
   margin: 0;
 }
 .status {
+  font-family: var(--mono);
   font: 10px/1 monospace;
   letter-spacing: 1.5px;
   color: var(--muted);
@@ -166,6 +183,7 @@ button.ghost {
   margin-bottom: 15px;
 }
 .hint {
+  font-family: var(--mono);
   font: 11px/1.4 monospace;
   color: var(--muted);
   text-align: right;
@@ -185,8 +203,7 @@ label,
   text-transform: uppercase;
   color: var(--muted);
 }
-label.full,
-.rating-field {
+label.full {
   grid-column: 1/-1;
 }
 .required {
@@ -199,6 +216,7 @@ label.full,
   color: var(--muted);
 }
 .field-help {
+  font-family: var(--mono);
   font: 400 10px/1.4 monospace;
   text-transform: none;
   letter-spacing: 0;
@@ -229,31 +247,6 @@ input:focus,
 textarea:focus {
   border-color: var(--amber);
   box-shadow: 0 0 0 2px rgba(255, 191, 0, 0.08);
-}
-.rating-switch {
-  display: inline-flex;
-  align-self: flex-start;
-  background: rgba(8, 9, 13, 0.78);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
-}
-.rating-option {
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  padding: 8px 13px;
-  font-size: 11px;
-}
-.rating-option.active {
-  background: var(--amber);
-  color: var(--void);
-  font-weight: 800;
-}
-.rating-option small {
-  font-size: 9px;
 }
 .button-row {
   display: flex;
@@ -301,6 +294,7 @@ textarea:focus {
   margin-bottom: 8px;
 }
 .output-title {
+  font-family: var(--mono);
   font: 800 11px/1.2 monospace;
   color: var(--gold);
   letter-spacing: 0.8px;
@@ -309,6 +303,7 @@ textarea:focus {
   min-height: 70px;
   white-space: pre-wrap;
   word-break: break-word;
+  font-family: var(--mono);
   font: 12px/1.45 monospace;
   color: var(--starlight);
 }
@@ -318,6 +313,7 @@ textarea:focus {
 }
 .codebox {
   min-height: 390px;
+  font-family: var(--mono);
   font: 11px/1.5 monospace;
   text-transform: none;
   letter-spacing: 0;
@@ -331,6 +327,7 @@ footer {
   gap: 15px;
   padding: 20px 4vw;
   border-top: 1px solid var(--line);
+  font-family: var(--mono);
   font: 10px/1.4 monospace;
   letter-spacing: 1.5px;
   color: var(--muted);
@@ -344,7 +341,6 @@ footer span:first-child {
     grid-template-columns: 1fr;
   }
   label.full,
-  .rating-field,
   .output-field.full {
     grid-column: auto;
   }
@@ -359,4 +355,76 @@ footer span:first-child {
   .status {
     display: none;
   }
+}
+select {
+  width: 100%;
+  height: 42px;
+  background: rgba(8, 9, 13, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--starlight);
+  padding: 0 12px;
+  outline: none;
+}
+select:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 2px rgba(255, 191, 0, 0.08);
+}
+.pill-switch {
+  display: inline-flex;
+  width: max-content;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(8, 9, 13, 0.78);
+}
+.pill-switch button {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  min-width: 68px;
+  padding: 8px 14px;
+}
+.pill-switch button:hover {
+  transform: none;
+}
+.pill-switch button.active {
+  background: var(--amber);
+  color: var(--void);
+  font-weight: 800;
+}
+.persistent-warning {
+  margin-bottom: 18px;
+}
+.preset-list-panel {
+  margin-top: 18px;
+}
+.preset-list {
+  display: grid;
+  gap: 10px;
+}
+.preset-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  background: rgba(8, 9, 13, 0.62);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.preset-item strong {
+  display: block;
+  color: var(--gold);
+  font-size: 13px;
+}
+.preset-meta {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font: 10px/1.4 monospace;
+}
+.empty {
+  padding: 18px 0;
 }

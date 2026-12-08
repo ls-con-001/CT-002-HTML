@@ -1,260 +1,554 @@
-const $ = s => document.querySelector(s),
-	$$ = s => [...document.querySelectorAll(s)];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
 const state = {
-	sauceObj: null,
-	jaiObj: null
+  sauceObj: null,
+  jaiObj: null,
+  presets: [],
+  editingPresetId: null,
+  openDefinition: true
 };
+
 const clean = v => String(v ?? '').trim();
 const tags = v => clean(v).split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
-const escapeHtml = v => String(v ?? '').replace(/[&<>\"]/g, c => ({
-	'&': '&amp;',
-	'<': '&lt;',
-	'>': '&gt;',
-	'"': '&quot;'
-} [c]));
+
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
 
 function markdownToJaiHtml(markdown) {
-	let t = String(markdown ?? '').replace(/\r/g, ''),
-		blocks = [];
-	t = t.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, c) => {
-		let k = `\u0000CB${blocks.length}\u0000`;
-		blocks.push(`<pre><code>${escapeHtml(c.replace(/\n$/,''))}</code></pre>`);
-		return k
-	});
-	t = escapeHtml(t).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/__([^_\n]+)__/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>').replace(/(^|[^_])_([^_\n]+)_(?!_)/g, '$1<em>$2</em>');
-	let r = t.split(/\n{2,}/).map(b => /^\u0000CB\d+\u0000$/.test(b.trim()) ? b.trim() : `<p>${b.replace(/\n/g,'<br>')}</p>`).join('\n');
-	blocks.forEach((h, i) => r = r.replace(`\u0000CB${i}\u0000`, h));
-	return r
+  let t = String(markdown ?? '').replace(/\r/g, ''), blocks = [];
+  t = t.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, c) => {
+    const key = `\u0000CB${blocks.length}\u0000`;
+    blocks.push(`<pre><code>${escapeHtml(c.replace(/\n$/, ''))}</code></pre>`);
+    return key;
+  });
+  t = escapeHtml(t)
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+    .replace(/(^|[^_])_([^_\n]+)_(?!_)/g, '$1<em>$2</em>');
+  let result = t.split(/\n{2,}/).map(block =>
+    /^\u0000CB\d+\u0000$/.test(block.trim())
+      ? block.trim()
+      : `<p>${block.replace(/\n/g, '<br>')}</p>`
+  ).join('\n');
+  blocks.forEach((html, i) => result = result.replace(`\u0000CB${i}\u0000`, html));
+  return result;
 }
 
 function notice(id, msg) {
-	$(id).textContent = msg;
-	$(id).hidden = false
+  $(id).textContent = msg;
+  $(id).hidden = false;
 }
 
 function hide(id) {
-	$(id).hidden = true
+  $(id).hidden = true;
 }
 
 function copy(text) {
-	navigator.clipboard?.writeText(text).catch(() => {
-		let t = document.createElement('textarea');
-		t.value = text;
-		document.body.appendChild(t);
-		t.select();
-		document.execCommand('copy');
-		t.remove()
-	})
+  navigator.clipboard?.writeText(text).catch(() => {
+    const t = document.createElement('textarea');
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  });
 }
 
-function download(name, text, type) {
-	let u = URL.createObjectURL(new Blob([text], {
-			type
-		})),
-		a = document.createElement('a');
-	a.href = u;
-	a.download = name;
-	a.click();
-	setTimeout(() => URL.revokeObjectURL(u), 500)
+function download(name, text, type = 'application/json') {
+  const u = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 500);
+}
+
+// Source: jai2saucepan_tags.md. Rows without a direct Saucepan counterpart are omitted.
+const JAI_TO_SAUCEPAN_TAGS = Object.freeze({
+  'male': '♂ Male',
+  'female': '♀ Female',
+  'trans': '🏳️‍⚧️ Trans',
+  'dominant': '⛓️ Dominant',
+  'submissive': '🙇 Submissive',
+  'switch': '🌗 Switch',
+  'oc': '🧑‍🎨 OC',
+  'smut': '❤️‍🔥 Smut',
+  'game': '🎮 Game',
+  'anime': '📺 Anime',
+  'non-human': '🦄 Non-human',
+  'anypov': '👤 AnyPOV',
+  'malepov': '👨 MalePOV',
+  'fempov': '👩 FemPOV',
+  'dead dove': '🕊️🗡️ Dead Dove',
+  'fluff': '❤️‍🩹 Fluff',
+  'multiple': '👥 Ensemble Cast',
+  'magical': '🔮 Magical',
+  'villain': '🦹‍♂️ Villain',
+  'mlm': '👨‍❤️‍👨 Gay (M4M)',
+  'wlw': '👩‍❤️‍👩 Lesbian (W4W)',
+  'scenario': '🪢 Premise',
+  'hero': '🦸 Hero',
+  'angst': '💔 Angst',
+  'royalty': '👑 Royalty',
+  'monster': '👹 Monster',
+  'historical': '🕰️ Historical',
+  'enemies to lovers': '⚔️ Enemies to Lovers',
+  'furry': '🐺 Furry',
+  'demi-human': '🧬 Demi-human',
+  'giant': '🧖 Giant',
+  'non-binary': '🌈 Non-binary',
+  'rpg': '🎮 Interactive RPG',
+  'horror': '🔦 Horror',
+  'monster girl': '👧 Monster Girl',
+  'robot': '🤖 Robot',
+  'comedy': '😂 Comedy',
+  'vampire': '🧛 Vampire',
+  'books': '📚 Books',
+  'alien': '👽 Alien',
+  'detective': '🕵️ Detective',
+  'elf': '🧝‍♀️ Elf',
+  'political': '📜 Politics',
+  'religion': '⛪ Religion',
+  'sci-fi': '🛸 Sci-Fi',
+  'philosophical': '📙 Philosophy',
+  'assistant': '📚 Assistant/Secretary'
+});
+
+function convertJaiTagsToSaucepan(value) {
+  const source = tags(value);
+  const converted = [];
+  const unmapped = [];
+
+  source.forEach(tag => {
+    const mapped = JAI_TO_SAUCEPAN_TAGS[tag.toLowerCase()];
+    if (mapped) {
+      if (!converted.includes(mapped)) converted.push(mapped);
+    } else {
+      unmapped.push(tag);
+    }
+  });
+
+  return {tags: converted.slice(0, 26), unmapped};
+}
+
+function getPresets() {
+  try {
+    const raw = localStorage.getItem('ct002_saucepan_presets');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function setPresets(presets) {
+  state.presets = presets;
+  localStorage.setItem('ct002_saucepan_presets', JSON.stringify(presets));
+  renderPresetLists();
+}
+
+function currentPreset() {
+  const id = clean($('#jaiPresetSelect').value);
+  return state.presets.find(p => p.id === id) || null;
+}
+
+function presetValues() {
+  return {
+    formatting_instructions: clean($('#presetFormatting').value),
+    advanced_prompt: clean($('#presetAdvanced').value),
+    open_definition: state.openDefinition,
+    external_model_policy: $('#presetPolicy').value
+  };
 }
 
 function buildSaucepan() {
-	let bio = clean($('#jaiBio').value),
-		title = clean($('#jaiTitle').value),
-		image = clean($('#jaiImage').value),
-		rating = $('#jaiRating').value;
-	return {
-		name: title,
-		display_name: clean($('#jaiChatName').value) || title,
-		full_description: bio,
-		short_description: bio.replace(/\s+/g, ' ').slice(0, 140),
-		tags: tags($('#jaiTags').value).slice(0, 26),
-		fandom_tags: [],
-		image: image ? {
-			url: image
-		} : null,
-		card: clean($('#jaiPersonality').value),
-		temperature_offset_percentage: 0,
-		example_dialogue: clean($('#jaiExampleDialogs').value),
-		locked_starting_message: false,
-		starting_scenarios: [{
-			title: 'Default',
-			message: clean($('#jaiInitialMessage').value),
-			portrait_id: null
-		}],
-		access_level: 'public',
-		formatting_instructions: '',
-		advanced_prompt: '',
-		open_definition: true,
-		hidden_fields: {},
-		external_model_policy: 'custom_and_vetted',
-		unlocked_portraits: false,
-		content_rating: rating
-	}
+  const bio = clean($('#jaiBio').value);
+  const title = clean($('#jaiTitle').value);
+  const image = clean($('#jaiImage').value);
+  const convertedTags = convertJaiTagsToSaucepan($('#jaiTags').value);
+  const preset = currentPreset();
+  const options = preset ? {
+    formatting_instructions: preset.formatting_instructions,
+    advanced_prompt: preset.advanced_prompt,
+    open_definition: preset.open_definition,
+    external_model_policy: preset.external_model_policy
+  } : {
+    formatting_instructions: '',
+    advanced_prompt: '',
+    open_definition: true,
+    external_model_policy: 'custom_and_vetted'
+  };
+
+  return {
+    name: title,
+    display_name: clean($('#jaiChatName').value) || title,
+    full_description: bio,
+    short_description: bio.replace(/\s+/g, ' ').slice(0, 140),
+    tags: convertedTags.tags,
+    fandom_tags: [],
+    image: image ? {url: image} : null,
+    card: clean($('#jaiPersonality').value),
+    temperature_offset_percentage: 0,
+    example_dialogue: clean($('#jaiExampleDialogs').value),
+    locked_starting_message: false,
+    starting_scenarios: [{
+      title: 'Default',
+      message: clean($('#jaiInitialMessage').value),
+      portrait_id: null
+    }],
+    access_level: 'public',
+    formatting_instructions: options.formatting_instructions,
+    advanced_prompt: options.advanced_prompt,
+    open_definition: options.open_definition,
+    hidden_fields: {},
+    external_model_policy: options.external_model_policy
+  };
 }
 
 function valid() {
-	let req = [
-			['jaiTitle', 'Title'],
-			['jaiBio', 'Bio'],
-			['jaiTags', 'Tags'],
-			['jaiPersonality', 'Personality'],
-			['jaiInitialMessage', 'Initial Message']
-		],
-		m = req.filter(([i]) => !clean($('#' + i).value)).map(([, n]) => n);
-	if (m.length) {
-		notice('#jaiStatus', 'Required fields missing: ' + m.join(', '));
-		return false
-	}
-	return true
+  const req = [
+    ['jaiTitle', 'Title'],
+    ['jaiBio', 'Bio'],
+    ['jaiTags', 'Tags'],
+    ['jaiPersonality', 'Personality'],
+    ['jaiInitialMessage', 'Initial Message']
+  ];
+  const missing = req.filter(([id]) => !clean($('#' + id).value)).map(([, name]) => name);
+  if (missing.length) {
+    notice('#jaiStatus', 'Required fields missing: ' + missing.join(', '));
+    return false;
+  }
+  return true;
 }
 
 function renderSaucepan() {
-	state.sauceObj = buildSaucepan();
-	$('#saucepanOutput').value = JSON.stringify(state.sauceObj, null, 2);
-	$('#saucepanResult').hidden = false
+  state.sauceObj = buildSaucepan();
+  $('#saucepanOutput').value = JSON.stringify(state.sauceObj, null, 2);
+  $('#saucepanResult').hidden = false;
+
+  const converted = convertJaiTagsToSaucepan($('#jaiTags').value);
+  if (converted.unmapped.length) {
+    notice('#jaiStatus', 'Converted Saucepan tags: ' + (converted.tags.join(', ') || 'none') +
+      '. No source-table mapping was available for: ' + converted.unmapped.join(', '));
+  } else {
+    notice('#jaiStatus', 'Saucepan JSON generated.');
+  }
 }
 
 function isSaucepan(o) {
-	return o && (o.full_description !== undefined || o.starting_scenarios !== undefined || o.display_name !== undefined || o.open_definition !== undefined)
+  return o && (
+    o.full_description !== undefined ||
+    o.starting_scenarios !== undefined ||
+    o.display_name !== undefined ||
+    o.open_definition !== undefined
+  );
 }
 
 function unwrap(o) {
-	return o?.data && isSaucepan(o.data) ? o.data : o
-}
-
-function scenarios(o) {
-	return Array.isArray(o.starting_scenarios) ? o.starting_scenarios : Array.isArray(o.scenarios) ? o.scenarios : []
+  return o?.data && isSaucepan(o.data) ? o.data : o;
 }
 
 function image(o) {
-	return typeof o.image === 'string' ? o.image : (o.image?.url || '')
+  return typeof o.image === 'string' ? o.image : (o.image?.url || '');
+}
+
+function introPairs(o) {
+  const scenarios = Array.isArray(o.starting_scenarios) ? o.starting_scenarios : [];
+  const pairs = [];
+
+  if (scenarios.length) {
+    scenarios.forEach((s, i) => {
+      const title = clean(s?.title) || `Scenario ${i + 1}`;
+      const message = clean(s?.message);
+      if (message) pairs.push({title, message});
+    });
+  }
+
+  const rawTitles = Array.isArray(o.title) ? o.title : null;
+  const rawMessages = Array.isArray(o.message) ? o.message : null;
+  if (rawMessages) {
+    pairs.length = 0;
+    rawMessages.forEach((message, i) => {
+      const title = clean(rawTitles?.[i]) || clean(rawTitles?.[0]) || `Scenario ${i + 1}`;
+      if (clean(message)) pairs.push({title, message: clean(message)});
+    });
+  }
+
+  if (!pairs.length && clean(o.message)) {
+    pairs.push({title: clean(o.title) || 'Default', message: clean(o.message)});
+  }
+
+  return pairs;
 }
 
 function sauceToJai(o) {
-	let ss = scenarios(o),
-		first = ss[0] || {};
-	return {
-		image: image(o),
-		title: clean(o.name || o.display_name),
-		chatName: clean(o.display_name || o.name),
-		bio: clean(o.full_description),
-		tags: (Array.isArray(o.tags) ? o.tags : tags(o.tags)).map(String).slice(0, 10).join(', '),
-		contentRating: String(o.content_rating || '').toLowerCase().includes('adult') ? 'Limitless' : (String(o.access_level || '').toLowerCase().includes('adult') ? 'Limitless' : 'Limited'),
-		personality: clean(o.card),
-		scenario: ss.map((s, i) => {
-			let n = clean(s.title) || `Scenario ${i+1}`;
-			return clean(s.message) ? `${n}: ${clean(s.message)}` : n
-		}).join('\n\n'),
-		initialMessage: clean(first.message),
-		exampleDialogs: clean(o.example_dialogue)
-	}
+  const intros = introPairs(o);
+  return {
+    image: image(o),
+    title: clean(o.name || o.display_name),
+    chatName: clean(o.display_name || o.name),
+    bio: clean(o.full_description),
+    tags: (Array.isArray(o.tags) ? o.tags : tags(o.tags)).map(String).slice(0, 10).join(', '),
+    personality: clean(o.card),
+    scenario: intros.map(x => x.title).filter(Boolean).join('\n'),
+    initialMessages: intros.map(x => x.message),
+    exampleDialogs: clean(o.example_dialogue)
+  };
 }
 
 function jaiV2(j) {
-	return {
-		spec: 'chara_card_v2',
-		spec_version: '2.0',
-		data: {
-			name: j.title,
-			description: markdownToJaiHtml(j.bio),
-			personality: j.personality,
-			scenario: j.scenario,
-			first_mes: markdownToJaiHtml(j.initialMessage),
-			mes_example: j.exampleDialogs,
-			creator: '',
-			character_version: '',
-			tags: tags(j.tags).slice(0, 10),
-			extensions: {
-				avatar: j.image || ''
-			}
-		}
-	}
+  return {
+    spec: 'chara_card_v2',
+    spec_version: '2.0',
+    data: {
+      name: j.title,
+      description: markdownToJaiHtml(j.bio),
+      personality: j.personality,
+      scenario: j.scenario,
+      first_mes: markdownToJaiHtml(j.initialMessages?.[0] || ''),
+      mes_example: j.exampleDialogs,
+      creator: '',
+      character_version: '',
+      tags: tags(j.tags).slice(0, 10),
+      extensions: {avatar: j.image || ''}
+    }
+  };
 }
 
 function field(name, value, full) {
-	let e = document.createElement('article');
-	e.className = 'output-field' + (full ? ' full' : '');
-	e.innerHTML = `<div class="output-field-head"><span class="output-title"></span><button class="copy">COPY</button></div><div class="output-value"></div>`;
-	e.querySelector('.output-title').textContent = name;
-	e.querySelector('.output-value').textContent = value || '—';
-	e.querySelector('.copy').onclick = () => copy(value || '');
-	return e
+  const e = document.createElement('article');
+  e.className = 'output-field' + (full ? ' full' : '');
+  e.innerHTML = '<div class="output-field-head"><span class="output-title"></span><button class="copy">COPY</button></div><div class="output-value"></div>';
+  e.querySelector('.output-title').textContent = name;
+  e.querySelector('.output-value').textContent = value || '—';
+  e.querySelector('.copy').onclick = () => copy(value || '');
+  return e;
 }
 
 function renderJai(j) {
-	state.jaiObj = j;
-	let root = $('#jaiOutputFields');
-	root.innerHTML = '';
-	[
-		['Image', j.image],
-		['Title', j.title],
-		['Chat Name', j.chatName],
-		['Bio', j.bio],
-		['Tags', j.tags],
-		['Content Rating', j.contentRating],
-		['Personality', j.personality],
-		['Scenario', j.scenario],
-		['Initial Message', j.initialMessage],
-		['Example Dialogs', j.exampleDialogs]
-	].forEach(([n, v]) => root.appendChild(field(n, v, ['Bio', 'Personality', 'Scenario', 'Initial Message', 'Example Dialogs'].includes(n))));
-	$('#jaiJsonOutput').value = JSON.stringify(jaiV2(j), null, 2);
-	$('#jaiResult').hidden = false
+  state.jaiObj = j;
+  const root = $('#jaiOutputFields');
+  root.innerHTML = '';
+
+  [
+    ['Image', j.image],
+    ['Title', j.title],
+    ['Chat Name', j.chatName],
+    ['Bio', j.bio],
+    ['Tags', j.tags],
+    ['Personality', j.personality],
+    ['Scenario', j.scenario],
+    ...j.initialMessages.map((message, i) => [`Initial Message${j.initialMessages.length > 1 ? ` ${i + 1}` : ''}`, message]),
+    ['Example Dialogs', j.exampleDialogs]
+  ].forEach(([name, value]) =>
+    root.appendChild(field(name, value, ['Bio', 'Personality', 'Scenario', 'Example Dialogs'].includes(name) || name.startsWith('Initial Message')))
+  );
+
+  $('#jaiJsonOutput').value = JSON.stringify(jaiV2(j), null, 2);
+  $('#jaiResult').hidden = false;
 }
-$$('.mode-tab').forEach(b => b.onclick = () => {
-	$$('.mode-tab').forEach(x => x.classList.remove('active'));
-	$$('.mode-panel').forEach(x => x.classList.remove('active'));
-	b.classList.add('active');
-	$('#' + b.dataset.mode).classList.add('active')
+
+function copyJaiText(j) {
+  const parts = [
+    `Image: ${j.image}`,
+    `Title: ${j.title}`,
+    `Chat Name: ${j.chatName}`,
+    `Bio:\n${j.bio}`,
+    `Tags: ${j.tags}`,
+    `Personality:\n${j.personality}`,
+    `Scenario:\n${j.scenario}`
+  ];
+  j.initialMessages.forEach((message, i) => {
+    parts.push(`Initial Message${j.initialMessages.length > 1 ? ` ${i + 1}` : ''}:\n${message}`);
+  });
+  parts.push(`Example Dialogs:\n${j.exampleDialogs}`);
+  return parts.join('\n\n');
+}
+
+function renderPresetLists() {
+  const list = $('#presetList');
+  const select = $('#jaiPresetSelect');
+  if (!list || !select) return;
+
+  select.innerHTML = '<option value="">Default Saucepan options</option>';
+  state.presets.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name;
+    select.appendChild(opt);
+  });
+
+  list.innerHTML = '';
+  if (!state.presets.length) {
+    list.innerHTML = '<p class="empty">No presets saved yet.</p>';
+    return;
+  }
+
+  state.presets.forEach(p => {
+    const article = document.createElement('article');
+    article.className = 'preset-item';
+    article.innerHTML = `
+      <div>
+        <strong></strong>
+        <span class="preset-meta"></span>
+      </div>
+      <div class="button-row">
+        <button class="use">Use</button>
+        <button class="edit ghost">Edit</button>
+        <button class="download ghost">Download</button>
+        <button class="delete ghost">Delete</button>
+      </div>`;
+    article.querySelector('strong').textContent = p.name;
+    article.querySelector('.preset-meta').textContent =
+      `${p.external_model_policy} · open_definition: ${p.open_definition}`;
+    article.querySelector('.use').onclick = () => {
+      $('#jaiPresetSelect').value = p.id;
+      document.querySelector('[data-mode="jai2saucepan"]').click();
+    };
+    article.querySelector('.edit').onclick = () => loadPresetForEdit(p);
+    article.querySelector('.download').onclick = () =>
+      download(`${safeFileName(p.name)}.json`, JSON.stringify(p, null, 2));
+    article.querySelector('.delete').onclick = () => {
+      if (!confirm(`Delete preset "${p.name}"?`)) return;
+      setPresets(state.presets.filter(x => x.id !== p.id));
+      if (state.editingPresetId === p.id) clearPresetForm();
+    };
+    list.appendChild(article);
+  });
+}
+
+function safeFileName(name) {
+  return clean(name).replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '') || 'preset';
+}
+
+function loadPresetForEdit(p) {
+  state.editingPresetId = p.id;
+  $('#presetName').value = p.name;
+  $('#presetFormatting').value = p.formatting_instructions || '';
+  $('#presetAdvanced').value = p.advanced_prompt || '';
+  $('#presetPolicy').value = p.external_model_policy || 'custom_and_vetted';
+  setOpenDefinition(p.open_definition !== false);
+  notice('#presetStatus', `Editing "${p.name}". Save Preset to update it.`);
+}
+
+function clearPresetForm() {
+  state.editingPresetId = null;
+  $('#presetName').value = '';
+  $('#presetFormatting').value = '';
+  $('#presetAdvanced').value = '';
+  $('#presetPolicy').value = 'custom_and_vetted';
+  setOpenDefinition(true);
+  hide('#presetStatus');
+}
+
+function setOpenDefinition(value) {
+  state.openDefinition = Boolean(value);
+  $$('#presetOpenDefinition button').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.value === String(state.openDefinition))
+  );
+}
+
+function savePreset() {
+  const name = clean($('#presetName').value);
+  if (!name) {
+    notice('#presetStatus', 'Preset Name is required.');
+    return;
+  }
+
+  const values = presetValues();
+  const id = state.editingPresetId || `preset_${Date.now()}`;
+  const preset = {id, name, ...values};
+
+  const next = state.editingPresetId
+    ? state.presets.map(p => p.id === id ? preset : p)
+    : [...state.presets, preset];
+
+  try {
+    setPresets(next);
+    $('#jaiPresetSelect').value = id;
+    notice('#presetStatus', `Preset "${name}" saved locally.`);
+    state.editingPresetId = id;
+  } catch {
+    notice('#presetStatus', 'Could not save the preset to this browser\'s local storage.');
+  }
+}
+
+$$('.mode-tab').forEach(btn => btn.onclick = () => {
+  $$('.mode-tab').forEach(x => x.classList.remove('active'));
+  $$('.mode-panel').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  $('#' + btn.dataset.mode).classList.add('active');
 });
-$$('.rating-option').forEach(b => b.onclick = () => {
-	$$('.rating-option').forEach(x => x.classList.remove('active'));
-	b.classList.add('active');
-	$('#jaiRating').value = b.dataset.rating
-});
+
 $('#jaiForm').onsubmit = e => {
-	e.preventDefault();
-	hide('#jaiStatus');
-	if (valid()) renderSaucepan()
+  e.preventDefault();
+  hide('#jaiStatus');
+  if (valid()) renderSaucepan();
 };
-$('#copySaucepan').onclick = () => state.sauceObj && copy(JSON.stringify(state.sauceObj, null, 2));
-$('#downloadSaucepan').onclick = () => state.sauceObj && download('saucepan-card.json', JSON.stringify(state.sauceObj, null, 2), 'application/json');
+
+$('#copySaucepan').onclick = () =>
+  state.sauceObj && copy(JSON.stringify(state.sauceObj, null, 2));
+
+$('#downloadSaucepan').onclick = () =>
+  state.sauceObj && download('saucepan-card.json', JSON.stringify(state.sauceObj, null, 2));
+
 $('#convertToJai').onclick = () => {
-	let raw;
-	try {
-		raw = JSON.parse($('#saucepanInput').value)
-	} catch (e) {
-		notice('#saucepanStatus', 'Invalid JSON: ' + e.message);
-		return
-	}
-	let o = unwrap(raw);
-	if (!isSaucepan(o)) {
-		notice('#saucepanStatus', 'This does not look like a Saucepan card JSON.');
-		return
-	}
-	hide('#saucepanStatus');
-	renderJai(sauceToJai(o))
+  let raw;
+  try {
+    raw = JSON.parse($('#saucepanInput').value);
+  } catch (e) {
+    notice('#saucepanStatus', 'Invalid JSON: ' + e.message);
+    return;
+  }
+
+  const o = unwrap(raw);
+  if (!isSaucepan(o)) {
+    notice('#saucepanStatus', 'This does not look like a Saucepan card JSON.');
+    return;
+  }
+
+  hide('#saucepanStatus');
+  renderJai(sauceToJai(o));
 };
+
 $('#formatSaucepan').onclick = () => {
-	try {
-		let o = unwrap(JSON.parse($('#saucepanInput').value));
-		if (!isSaucepan(o)) throw Error('Not a Saucepan card');
-		$('#saucepanInput').value = JSON.stringify(o, null, 2);
-		notice('#saucepanStatus', 'JSON formatted.');
-		setTimeout(() => hide('#saucepanStatus'), 1000)
-	} catch (e) {
-		notice('#saucepanStatus', 'Invalid Saucepan JSON: ' + e.message)
-	}
+  try {
+    const o = unwrap(JSON.parse($('#saucepanInput').value));
+    if (!isSaucepan(o)) throw Error('Not a Saucepan card');
+    $('#saucepanInput').value = JSON.stringify(o, null, 2);
+    notice('#saucepanStatus', 'JSON formatted.');
+    setTimeout(() => hide('#saucepanStatus'), 1000);
+  } catch (e) {
+    notice('#saucepanStatus', 'Invalid Saucepan JSON: ' + e.message);
+  }
 };
+
 $('#clearSaucepanInput').onclick = () => {
-	$('#saucepanInput').value = '';
-	$('#jaiResult').hidden = true;
-	hide('#saucepanStatus')
+  $('#saucepanInput').value = '';
+  $('#jaiResult').hidden = true;
+  hide('#saucepanStatus');
 };
+
 $('#copyJai').onclick = () => {
-	if (!state.jaiObj) return;
-	let j = state.jaiObj;
-	copy([`Image: ${j.image}`, `Title: ${j.title}`, `Chat Name: ${j.chatName}`, `Bio:\n${j.bio}`, `Tags: ${j.tags}`, `Content Rating: ${j.contentRating}`, `Personality:\n${j.personality}`, `Scenario:\n${j.scenario}`, `Initial Message:\n${j.initialMessage}`, `Example Dialogs:\n${j.exampleDialogs}`].join('\n\n'))
+  if (state.jaiObj) copy(copyJaiText(state.jaiObj));
 };
-$('#downloadJai').onclick = () => state.jaiObj && download('janitorai-character-card-v2.json', JSON.stringify(jaiV2(state.jaiObj), null, 2), 'application/json');
-$('#clearAll').onclick = () => location.reload();
+
+$('#downloadJai').onclick = () =>
+  state.jaiObj && download('janitorai-character-card-v2.json', JSON.stringify(jaiV2(state.jaiObj), null, 2));
+
+$('#presetOpenDefinition').querySelectorAll('button').forEach(btn =>
+  btn.onclick = () => setOpenDefinition(btn.dataset.value === 'true')
+);
+
+$('#savePreset').onclick = savePreset;
+$('#newPreset').onclick = clearPresetForm;
+
+state.presets = getPresets();
+renderPresetLists();
+setOpenDefinition(true);
+
+$('#clearAll')?.addEventListener('click', () => location.reload());

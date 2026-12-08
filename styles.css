@@ -404,6 +404,7 @@ select:focus {
 .preset-convert-row {
   display: grid;
   margin-top: 18px;
+  margin-bottom: 20px;
 }
 .preset-list {
   display: grid;

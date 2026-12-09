@@ -15,15 +15,15 @@
 }
 @font-face {
   font-family: "Space Grotesk", sans-serif;
-  src: url(/assets/Fonts/Space-Grotesk);
+  src: url(/assets/Fonts/Space-Grotesk/SpaceGrotesk-VariableFont_wght.ttf);
 }
 @font-face {
   font-family: "Manrope", sans-serif;
-  src: url(/assets/Fonts/Manrope);
+  src: url(/assets/Fonts/Manrope/Manrope-VariableFont_wght.ttf);
 }
 @font-face {
   font-family: "Space Mono", monospace;
-  src: url(/assets/Fonts/Space-Mono);
+  src: url(/assets/Fonts/Space-Mono/SpaceMono-Regular.ttf);
 }
 * {
   box-sizing: border-box;
@@ -41,7 +41,7 @@ body {
       transparent 34rem
     ),
     linear-gradient(180deg, var(--void), var(--navy) 60%, var(--void));
-  font-family: system-ui, sans-serif;
+  font-family: var(--body-text);
 }
 .topbar {
   display: flex;
@@ -55,6 +55,7 @@ body {
   position: static;
   top: 0;
   z-index: 5;
+  height: auto;
 }
 .brand {
   display: flex;
@@ -62,8 +63,8 @@ body {
   align-items: center;
 }
 .mal-icon {
-  width: 54px;
-  height: 54px;
+  width: 35px;
+  height: 35px;
   display: grid;
   place-items: center;
 }
@@ -136,7 +137,7 @@ main {
 button {
   cursor: pointer;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 9px 13px;
   background: var(--indigo);
   color: var(--starlight);
@@ -228,7 +229,7 @@ textarea {
   width: 100%;
   background: rgba(8, 9, 13, 0.78);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 5px;
   color: var(--starlight);
   padding: 11px 12px;
   outline: none;
@@ -281,7 +282,7 @@ textarea:focus {
 .output-field {
   background: rgba(8, 9, 13, 0.62);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 5px;
   padding: 12px;
 }
 .output-field.full {
@@ -362,7 +363,7 @@ select {
   height: 42px;
   background: rgba(8, 9, 13, 0.78);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 5px;
   color: var(--starlight);
   padding: 0 12px;
   outline: none;

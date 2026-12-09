@@ -12,9 +12,6 @@
   --headers {font-family: "Space Grotesk", sans-serif; font-optical-sizing: auto; font-weight: 600; font-style: normal;}
   --body-text {font-family: "Manrope", sans-serif; font-optical-sizing: auto; font-weight: 400; font-style: normal;}
   --mono {font-family: "Space Mono", monospace; font-weight: 400; font-style: normal;}
-h1 {
-  font-size: 40vw
-}
 }
 @font-face {
   font-family: "Space Grotesk", sans-serif;

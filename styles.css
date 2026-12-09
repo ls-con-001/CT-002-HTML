@@ -70,12 +70,13 @@ body {
 }
 .eyebrow,
 .kicker {
-  font: 700 10px/1.2 monospace;
+  font: 700 10px/1.2 var(--mono);
   letter-spacing: 2px;
   color: var(--amber);
 }
-.top-band div {
-  display: inline-block;
+.topbar .top-band,.paypal-link {
+  display: block;
+  align-items: center;
 }
 .paypal-link {
   position: relative;

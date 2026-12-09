@@ -74,6 +74,34 @@ body {
   letter-spacing: 2px;
   color: var(--amber);
 }
+.top-band div {
+  display: inline-block;
+}
+.paypal-link {
+  position: relative;
+  right: 15%;
+}
+.paypal-link a+p {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.paypal-button {
+  font-family: var(--body-text);
+  cursor: pointer;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 9px 13px;
+  background: var(--navy);
+  color: var(--amber);
+  transition: 0.15s ease;
+}
+.paypal-button:hover {
+  border-color: var(--navy);
+  background: var(--gold);
+  color: var(navy);
+  transform: translateY(-1px);
+}
 h1,
 h2 {
   margin: 0;

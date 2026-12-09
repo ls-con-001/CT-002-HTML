@@ -52,7 +52,7 @@ body {
   border-bottom: 1px solid var(--line);
   background: rgba(8, 9, 13, 0.9);
   backdrop-filter: blur(12px);
-  position: sticky;
+  position: static;
   top: 0;
   z-index: 5;
 }

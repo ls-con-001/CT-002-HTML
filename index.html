@@ -12,30 +12,29 @@
     <header class="topbar">
       <div class="brand">
         <img class="mal-icon" aria-label="Mal online" src="assets/512x512.png" alt="Mal is online"/>
-        <span class="top-band">
-          <h1 class="eyebrow">LATENT SPACE // CARD CONVERTER</h1>
+        <div class="top-band">
+          <div class="eyebrow">LATENT SPACE // CARD CONVERTER</div>
           <h1>Character Card Converter</h1>
           <p>JanitorAI ↔ Saucepan</p>
-          </span>
-        <span class="paypal-link">
-            <p>Enjoying this tool?</p>
-            <a href="https://paypal.me/LatentSpaceNEXUS" class="paypal-button">Support Us</a>
-        </span>
+        </div>
       </div>
-      <div class="status"><span></span> GITHUB PAGES</div>
+      <div class="topbar-actions">
+        <div class="paypal-link">
+          <p>Enjoying this tool?</p>
+          <a href="https://paypal.me/LatentSpaceNEXUS" class="paypal-button">Support Us</a>
+        </div>
+        <div class="status"><span></span> GITHUB PAGES</div>
+      </div>
     </header>
     <main>
       <section class="panel intro">
         <div><h2>Convert between JanitorAI and Saucepan</h2>
-          <p>
-            Simple field-based conversion.
-          </p>
+          <p>Simple field-based conversion.</p>
         </div>
         <button id="clearAll" class="ghost">Clear</button>
       </section>
       <nav class="mode-tabs">
-        <button class="mode-tab active" data-mode="jai2saucepan">
-          JAI2Saucepan</button>
+        <button class="mode-tab active" data-mode="jai2saucepan">JAI2Saucepan</button>
         <button class="mode-tab" data-mode="saucepan2jai">Saucepan2JAI</button>
         <button class="mode-tab" data-mode="presets">Presets</button>
       </nav>
@@ -54,142 +53,67 @@
               <label>Chat Name <span class="optional">optional</span><input id="jaiChatName" placeholder="Name shown in chat"/></label>
               <label class="full">Bio <span class="required">*</span><textarea id="jaiBio" required placeholder="Character bio…"></textarea></label>
               <label>Tags <span class="required">*</span><input id="jaiTags" required placeholder="male, angst, romance, …"/></label>
-              <label class="full">Personality <span class="required">*</span><textarea id="jaiPersonality" required placeholder="Personality, traits, behavior, speech style…"></textarea>
-              </label>
-              <label class="full">Scenario <span class="optional">optional</span><textarea id="jaiScenario" placeholder="Roleplay setting and circumstances…"></textarea>
-              </label>
+              <label class="full">Personality <span class="required">*</span><textarea id="jaiPersonality" required placeholder="Personality, traits, behavior, speech style…"></textarea></label>
+              <label class="full">Scenario <span class="optional">optional</span><textarea id="jaiScenario" placeholder="Roleplay setting and circumstances…"></textarea></label>
               <label class="full">Initial Message <span class="required">*</span>
-                <span class="field-help">Markdown supported: <code>**bold**</code>,<code>*italic*</code>, <code>`code`</code></span>
+                <span class="field-help">Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></span>
                 <textarea id="jaiInitialMessage" class="message" required placeholder="The character's first message…"></textarea>
               </label>
-              <label class="full">Example Dialogs <span class="optional">optional</span>
-                <textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.\n{{user}}: Hi."></textarea>
-              </label>
+              <label class="full">Example Dialogs <span class="optional">optional</span><textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.
+{{user}}: Hi."></textarea></label>
             </div>
             <div class="field-grid preset-convert-row">
               <label class="full">Saucepan Preset <span class="optional">optional · applied to the final JSON</span>
-                <select id="jaiPresetSelect">
-                  <option value="">Default Saucepan options</option>
-                </select>
+                <select id="jaiPresetSelect"><option value="">Default Saucepan options</option></select>
               </label>
             </div>
-            <div class="button-row">
-              <button type="submit" class="primary">Convert to Saucepan</button>
-            </div>
+            <div class="button-row"><button type="submit" class="primary">Convert to Saucepan</button></div>
             <div id="jaiStatus" class="notice" hidden></div>
           </form>
         </div>
         <section id="saucepanResult" class="result-section" hidden>
           <div class="panel output-intro">
-            <div>
-              <span class="kicker">SAUCEPAN OUTPUT</span>
-              <h2>Converted Saucepan card</h2>
-              <p>The JSON uses the Saucepan card structure.</p>
-            </div>
-            <button id="copySaucepan" class="primary">
-              Copy Saucepan JSON
-            </button>
+            <div><span class="kicker">SAUCEPAN OUTPUT</span><h2>Converted Saucepan card</h2><p>The JSON uses the Saucepan card structure.</p></div>
+            <button id="copySaucepan" class="primary">Copy Saucepan JSON</button>
           </div>
           <div class="panel">
-            <div class="panel-head">
-              <div>
-                <span class="kicker">JSON</span>
-                <h2>Full Saucepan format</h2>
-              </div>
-              <button id="downloadSaucepan" class="ghost">Download JSON</button>
-            </div>
+            <div class="panel-head"><div><span class="kicker">JSON</span><h2>Full Saucepan format</h2></div><button id="downloadSaucepan" class="ghost">Download JSON</button></div>
             <textarea id="saucepanOutput" class="codebox" readonly></textarea>
           </div>
         </section>
       </section>
       <section id="saucepan2jai" class="mode-panel">
         <div class="panel">
-          <div class="panel-head">
-            <div>
-              <span class="kicker">SAUCEPAN INPUT</span>
-              <h2>Saucepan JSON</h2>
-            </div>
-            <span class="hint">Paste a full Saucepan JSON card</span>
-          </div>
+          <div class="panel-head"><div><span class="kicker">SAUCEPAN INPUT</span><h2>Saucepan JSON</h2></div><span class="hint">Paste a full Saucepan JSON card</span></div>
           <textarea id="saucepanInput" class="codebox large" placeholder="Paste the full Saucepan JSON here…"></textarea>
-          <div class="button-row">
-            <button id="convertToJai" class="primary">Convert to JAI</button>
-            <button id="formatSaucepan" class="ghost">Format JSON</button>
-            <button id="clearSaucepanInput" class="ghost">Clear</button>
-          </div>
+          <div class="button-row"><button id="convertToJai" class="primary">Convert to JAI</button><button id="formatSaucepan" class="ghost">Format JSON</button><button id="clearSaucepanInput" class="ghost">Clear</button></div>
           <div id="saucepanStatus" class="notice" hidden></div>
         </div>
         <section id="jaiResult" class="result-section" hidden>
-          <div class="panel output-intro">
-            <div>
-              <span class="kicker">JANITORAI OUTPUT</span>
-              <h2>Converted JAI fields</h2>
-              <p>Formatted for the JanitorAI creator fields.</p>
-            </div>
-            <button id="copyJai" class="primary">Copy JAI Fields</button>
-          </div>
+          <div class="panel output-intro"><div><span class="kicker">JANITORAI OUTPUT</span><h2>Converted JAI fields</h2><p>Formatted for the JanitorAI creator fields.</p></div><button id="copyJai" class="primary">Copy JAI Fields</button></div>
           <div id="jaiOutputFields" class="output-grid"></div>
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <span class="kicker">CHARACTER CARD V2</span>
-                <h2>JAI JSON</h2>
-              </div>
-              <button id="downloadJai" class="ghost">Download JSON</button>
-            </div>
-            <textarea id="jaiJsonOutput" class="codebox" readonly></textarea>
-          </div>
+          <div class="panel"><div class="panel-head"><div><span class="kicker">CHARACTER CARD V2</span><h2>JAI JSON</h2></div><button id="downloadJai" class="ghost">Download JSON</button></div><textarea id="jaiJsonOutput" class="codebox" readonly></textarea></div>
         </section>
       </section>
       <section id="presets" class="mode-panel">
         <div class="panel">
-          <div class="panel-head">
-            <div>
-              <span class="kicker">LOCAL PRESETS</span>
-              <h2>Saucepan presets</h2>
-              <p>Create reusable Saucepan options for your final JSON. Presets are stored only in this browser.</p>
-            </div>
-          </div>
+          <div class="panel-head"><div><span class="kicker">LOCAL PRESETS</span><h2>Saucepan presets</h2><p>Create reusable Saucepan options for your final JSON. Presets are stored only in this browser.</p></div></div>
           <div class="notice persistent-warning">⚠️ Presets use this browser's local storage. Clearing site/browser data can remove them. They are not uploaded or synced anywhere.</div>
           <div class="field-grid">
             <label class="preset-name">Preset Name <span class="required">*</span><input id="presetName" placeholder="e.g. Longform RP"/></label>
-            <label class="preset-policy">External Model Policy
-              <select id="presetPolicy">
-                <option value="internal_only">Native Models Only</option>
-                <option value="custom_and_vetted">Vetted Providers</option>
-                <option value="vetted_only">Custom Providers</option>
-              </select>
-            </label>
-            <label class="full">Formatting Instructions <span class="optional">optional</span>
-              <textarea id="presetFormatting" placeholder="Optional response format instructions…"></textarea>
-            </label>
-            <label class="full">Advanced Prompt <span class="optional">optional</span>
-              <textarea id="presetAdvanced" placeholder="Optional advanced prompt…"></textarea>
-            </label>
-            <div class="field-label">Open Definition
-              <div class="pill-switch" id="presetOpenDefinition" role="group" aria-label="Open Definition">
-                <button type="button" data-value="true" class="active">Yes</button>
-                <button type="button" data-value="false">No</button>
-              </div>
-            </div>
+            <label class="preset-policy">External Model Policy<select id="presetPolicy"><option value="internal_only">Native Models Only</option><option value="custom_and_vetted">Vetted Providers</option><option value="vetted_only">Custom Providers</option></select></label>
+            <label class="full">Formatting Instructions <span class="optional">optional</span><textarea id="presetFormatting" placeholder="Optional response format instructions…"></textarea></label>
+            <label class="full">Advanced Prompt <span class="optional">optional</span><textarea id="presetAdvanced" placeholder="Optional advanced prompt…"></textarea></label>
+            <div class="field-label">Open Definition<div class="pill-switch" id="presetOpenDefinition" role="group" aria-label="Open Definition"><button type="button" data-value="true" class="active">Yes</button><button type="button" data-value="false">No</button></div></div>
           </div>
-          <div class="button-row">
-            <button id="savePreset" class="primary">Save Preset</button>
-            <button id="newPreset" class="ghost">New / Clear</button>
-          </div>
+          <div class="button-row"><button id="savePreset" class="primary">Save Preset</button><button id="newPreset" class="ghost">New / Clear</button></div>
           <div id="presetStatus" class="notice" hidden></div>
         </div>
-        <section class="panel preset-list-panel">
-          <div class="panel-head">
-            <div><span class="kicker">STORED LOCALLY</span><h2>Your presets</h2></div>
-          </div>
-          <div id="presetList" class="preset-list"></div>
-        </section>
+        <section class="panel preset-list-panel"><div class="panel-head"><div><span class="kicker">STORED LOCALLY</span><h2>Your presets</h2></div></div><div id="presetList" class="preset-list"></div></section>
       </section>
     </main>
     <footer>
-      <span>LATENT SPACE</span
-      ><span>CT-002-HTML · browser-side conversion</span>
+      <span>LATENT SPACE</span><span>CT-002-HTML · browser-side conversion</span>
     </footer>
     <script src="script.js"></script>
   </body>

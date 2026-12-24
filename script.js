@@ -6,7 +6,9 @@ const state = {
   jaiObj: null,
   presets: [],
   editingPresetId: null,
-  openDefinition: true
+  openDefinition: true,
+  botRating: 'safe',
+  externalModelPolicy: 'internal_only'
 };
 
 const clean = v => String(v ?? '').trim();
@@ -118,13 +120,223 @@ const JAI_TO_SAUCEPAN_TAGS = Object.freeze({
   'assistant': '📚 Assistant/Secretary'
 });
 
+
+const JAI_TO_SAUCEPAN_VALUES = Object.freeze({
+  'male': 'male',
+  'female': 'female',
+  'trans': 'trans',
+  'dominant': 'dom',
+  'submissive': 'sub',
+  'switch': 'switch',
+  'oc': 'oc',
+  'smut': 'smut',
+  'game': 'game',
+  'anime': 'anime',
+  'non-human': 'non_human',
+  'anypov': 'any_pov',
+  'malepov': 'male_pov',
+  'fempov': 'fem_pov',
+  'dead dove': 'dead_dove',
+  'fluff': 'fluff',
+  'multiple': 'multiple',
+  'magical': 'magical',
+  'villain': 'villain',
+  'mlm': 'mlm',
+  'wlw': 'wlw',
+  'scenario': 'scenario',
+  'hero': 'hero',
+  'angst': 'angst',
+  'royalty': 'royalty',
+  'monster': 'monster',
+  'historical': 'historical',
+  'enemies to lovers': 'enemies_to_lovers',
+  'furry': 'furry',
+  'demi-human': 'demi_human',
+  'giant': 'giant',
+  'non-binary': 'non_binary',
+  'rpg': 'interactive_rpg',
+  'horror': 'horror',
+  'monster girl': 'monster_girl',
+  'robot': 'robot',
+  'comedy': 'comedy',
+  'vampire': 'vampire',
+  'books': 'books',
+  'alien': 'alien',
+  'detective': 'detective',
+  'elf': 'elf',
+  'political': 'politics',
+  'religion': 'religion',
+  'sci-fi': 'sci_fi',
+  'philosophical': 'philosophy',
+  'assistant': 'assistant'
+});
+
+const SAUCEPAN_TO_JAI = Object.freeze(
+  Object.fromEntries(Object.entries(JAI_TO_SAUCEPAN_VALUES).map(([jai, sauce]) => [sauce, JAI_TO_SAUCEPAN_TAGS[jai] || jai]))
+);
+
+const RATING_HINTS = Object.freeze({
+  safe: "The character does not contain sexual themes and descriptions in it's coding",
+  mature: "The character contains sexual themes in it's coding only. Violence and Gore descriptions do not apply for this tag according to Saucepan's current guidelines",
+  explicit: "The character contains explicit sexual images on its profile"
+});
+
+const RATING_FLAGS = Object.freeze({
+  safe: {sus: false, very_sus: false},
+  mature: {sus: true, very_sus: false},
+  explicit: {sus: true, very_sus: true}
+});
+
+const POLICY_HINTS = Object.freeze({
+  internal_only: "People can only use Saucepan models with this character",
+  custom_and_vetted: "People can use Saucepan approved external models with this character",
+  vetted_only: "People can only use custom API's and models with this character"
+});
+
+const JAI_PICKER_DEFINITIONS = Object.freeze(
+  Object.keys(JAI_TO_SAUCEPAN_TAGS).map(key => ({
+    key,
+    label: key === 'anypov' ? 'AnyPOV' :
+      key === 'malepov' ? 'MalePOV' :
+      key === 'fempov' ? 'FemPOV' :
+      key.split(' ').map(part => part ? part[0].toUpperCase() + part.slice(1) : part).join(' ')
+  }))
+);
+
+const selectedJaiTags = new Set();
+
+function renderJaiTagPicker() {
+  const root = $('#jaiTagPicker');
+  if (!root) return;
+  root.innerHTML = '';
+  JAI_PICKER_DEFINITIONS.forEach(def => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tag-choice';
+    button.dataset.tagKey = def.key;
+    button.textContent = def.label;
+    button.setAttribute('aria-pressed', String(selectedJaiTags.has(def.key)));
+    button.onclick = () => {
+      if (selectedJaiTags.has(def.key)) {
+        selectedJaiTags.delete(def.key);
+      } else {
+        if (selectedJaiTags.size >= 10) {
+          notice('#jaiStatus', 'You can choose a maximum of 10 JanitorAI tags.');
+          return;
+        }
+        selectedJaiTags.add(def.key);
+      }
+      $('#jaiTags').value = JAI_PICKER_DEFINITIONS
+        .filter(item => selectedJaiTags.has(item.key))
+        .map(item => item.label)
+        .join(', ');
+      updateJaiTagPicker();
+      hide('#jaiStatus');
+    };
+    root.appendChild(button);
+  });
+  updateJaiTagPicker();
+}
+
+function updateJaiTagPicker() {
+  $('#jaiTagPicker .tag-choice').forEach(button => {
+    const active = selectedJaiTags.has(button.dataset.tagKey);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.disabled = !active && selectedJaiTags.size >= 10;
+  });
+  const meta = $('#jaiTagMeta');
+  if (meta) meta.textContent = selectedJaiTags.size + ' / 10 selected';
+}
+
+function extractSaucepanImageId(value) {
+  const text = clean(value);
+  if (!text) return null;
+  const matches = text.match(/\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/ig) || [];
+  return matches[0] || null;
+}
+
+function setRating(value) {
+  const next = RATING_FLAGS[value] ? value : 'safe';
+  state.botRating = next;
+  $('#jaiRating').value = next;
+  $('#jaiRatingPicker button').forEach(button => {
+    const active = button.dataset.value === next;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-checked', String(active));
+  });
+  $('#jaiRatingHint').textContent = RATING_HINTS[next];
+}
+
+function setPolicy(value) {
+  const next = POLICY_HINTS[value] ? value : 'internal_only';
+  state.externalModelPolicy = next;
+  $('#presetPolicy').value = next;
+  $('#presetPolicyPicker button').forEach(button => {
+    const active = button.dataset.value === next;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-checked', String(active));
+  });
+  $('#presetPolicyHint').textContent = POLICY_HINTS[next];
+}
+
+function getInitialMessages() {
+  return $('#initialMessages .initial-message-input')
+    .map(input => clean(input.value))
+    .filter(Boolean);
+}
+
+function refreshInitialMessageRows() {
+  const rows = $('#initialMessages .initial-message-row');
+  rows.forEach((row, index) => {
+    row.querySelector('.initial-message-title').textContent = 'Initial Message ' + (index + 1);
+    const remove = row.querySelector('[data-remove-message]');
+    if (remove) remove.hidden = rows.length === 1;
+  });
+}
+
+function addInitialMessage(value) {
+  const root = $('#initialMessages');
+  const row = document.createElement('div');
+  row.className = 'initial-message-row';
+  row.innerHTML =
+    '<div class="initial-message-head">' +
+      '<span class="initial-message-title"></span>' +
+      '<button type="button" class="ghost remove-message" data-remove-message>Remove</button>' +
+    '</div>' +
+    '<textarea class="message initial-message-input" required placeholder="Alternative opening message…"></textarea>';
+  row.querySelector('.initial-message-input').value = value || '';
+  row.querySelector('[data-remove-message]').onclick = () => {
+    row.remove();
+    refreshInitialMessageRows();
+  };
+  root.appendChild(row);
+  refreshInitialMessageRows();
+}
+
+function setSelectedJaiTags(values) {
+  selectedJaiTags.clear();
+  const list = Array.isArray(values) ? values : tags(values);
+  list.forEach(value => {
+    const norm = String(value).trim().toLowerCase();
+    const match = JAI_PICKER_DEFINITIONS.find(def => def.key === norm || def.label.toLowerCase() === norm);
+    if (match && selectedJaiTags.size < 10) selectedJaiTags.add(match.key);
+  });
+  $('#jaiTags').value = JAI_PICKER_DEFINITIONS
+    .filter(def => selectedJaiTags.has(def.key))
+    .map(def => def.label)
+    .join(', ');
+  updateJaiTagPicker();
+}
+
 function convertJaiTagsToSaucepan(value) {
   const source = tags(value);
   const converted = [];
   const unmapped = [];
 
   source.forEach(tag => {
-    const mapped = JAI_TO_SAUCEPAN_TAGS[tag.toLowerCase()];
+    const key = tag.toLowerCase();
+    const mapped = JAI_TO_SAUCEPAN_VALUES[key];
     if (mapped) {
       if (!converted.includes(mapped)) converted.push(mapped);
     } else {
@@ -132,7 +344,7 @@ function convertJaiTagsToSaucepan(value) {
     }
   });
 
-  return {tags: converted.slice(0, 26), unmapped};
+  return {tags: converted.slice(0, 10), unmapped};
 }
 
 function getPresets() {
@@ -168,19 +380,22 @@ function presetValues() {
 function buildSaucepan() {
   const bio = clean($('#jaiBio').value);
   const title = clean($('#jaiTitle').value);
-  const image = clean($('#jaiImage').value);
+  const imageId = extractSaucepanImageId($('#jaiImage').value);
   const convertedTags = convertJaiTagsToSaucepan($('#jaiTags').value);
   const preset = currentPreset();
+  const messages = getInitialMessages();
+  const ratingFlags = RATING_FLAGS[state.botRating] || RATING_FLAGS.safe;
+
   const options = preset ? {
-    formatting_instructions: preset.formatting_instructions,
-    advanced_prompt: preset.advanced_prompt,
-    open_definition: preset.open_definition,
-    external_model_policy: preset.external_model_policy
+    formatting_instructions: preset.formatting_instructions || '',
+    advanced_prompt: preset.advanced_prompt || '',
+    open_definition: preset.open_definition !== false,
+    external_model_policy: preset.external_model_policy || 'internal_only'
   } : {
     formatting_instructions: '',
     advanced_prompt: '',
     open_definition: true,
-    external_model_policy: 'custom_and_vetted'
+    external_model_policy: 'internal_only'
   };
 
   return {
@@ -190,21 +405,27 @@ function buildSaucepan() {
     short_description: bio.replace(/\s+/g, ' ').slice(0, 140),
     tags: convertedTags.tags,
     fandom_tags: [],
-    image: image ? {url: image} : null,
+    image: imageId ? {id: imageId} : null,
+    image_crop_zoom: 1,
+    image_crop_x: 0,
+    image_crop_y: 0,
+    sus: ratingFlags.sus,
+    very_sus: ratingFlags.very_sus,
     card: clean($('#jaiPersonality').value),
     temperature_offset_percentage: 0,
+    portraits: [],
     example_dialogue: clean($('#jaiExampleDialogs').value),
     locked_starting_message: false,
-    starting_scenarios: [{
-      title: 'Default',
-      message: clean($('#jaiInitialMessage').value),
+    starting_scenarios: messages.map((message, index) => ({
+      title: index === 0 ? 'Default' : 'Scenario ' + (index + 1),
+      message,
       portrait_id: null
-    }],
+    })),
     access_level: 'public',
     formatting_instructions: options.formatting_instructions,
     advanced_prompt: options.advanced_prompt,
     open_definition: options.open_definition,
-    hidden_fields: {},
+    hidden_fields: 0,
     external_model_policy: options.external_model_policy
   };
 }
@@ -213,15 +434,22 @@ function valid() {
   const req = [
     ['jaiTitle', 'Title'],
     ['jaiBio', 'Bio'],
-    ['jaiTags', 'Tags'],
-    ['jaiPersonality', 'Personality'],
-    ['jaiInitialMessage', 'Initial Message']
+    ['jaiPersonality', 'Personality']
   ];
   const missing = req.filter(([id]) => !clean($('#' + id).value)).map(([, name]) => name);
+  if (!selectedJaiTags.size) missing.push('JanitorAI Tags');
+  if (!getInitialMessages().length) missing.push('Initial Message');
+
   if (missing.length) {
     notice('#jaiStatus', 'Required fields missing: ' + missing.join(', '));
     return false;
   }
+
+  if (clean($('#jaiImage').value) && !extractSaucepanImageId($('#jaiImage').value)) {
+    notice('#jaiStatus', 'The Image field must contain a Saucepan Image Library UUID or a Saucepan Image Link containing one.');
+    return false;
+  }
+
   return true;
 }
 
@@ -253,7 +481,8 @@ function unwrap(o) {
 }
 
 function image(o) {
-  return typeof o.image === 'string' ? o.image : (o.image?.url || '');
+  if (typeof o.image === 'string') return o.image;
+  return o.image?.url || o.image?.id || '';
 }
 
 function introPairs(o) {
@@ -292,7 +521,11 @@ function sauceToJai(o) {
     title: clean(o.name || o.display_name),
     chatName: clean(o.display_name || o.name),
     bio: clean(o.full_description),
-    tags: (Array.isArray(o.tags) ? o.tags : tags(o.tags)).map(String).slice(0, 10).join(', '),
+    tags: (Array.isArray(o.tags) ? o.tags : tags(o.tags))
+      .map(String)
+      .slice(0, 10)
+      .map(tag => SAUCEPAN_TO_JAI[tag] || tag)
+      .join(', '),
     personality: clean(o.card),
     scenario: intros.map(x => x.title).filter(Boolean).join('\n'),
     initialMessages: intros.map(x => x.message),
@@ -430,7 +663,7 @@ function loadPresetForEdit(p) {
   $('#presetName').value = p.name;
   $('#presetFormatting').value = p.formatting_instructions || '';
   $('#presetAdvanced').value = p.advanced_prompt || '';
-  $('#presetPolicy').value = p.external_model_policy || 'custom_and_vetted';
+  setPolicy(p.external_model_policy || 'internal_only');
   setOpenDefinition(p.open_definition !== false);
   notice('#presetStatus', `Editing "${p.name}". Save Preset to update it.`);
 }
@@ -440,7 +673,7 @@ function clearPresetForm() {
   $('#presetName').value = '';
   $('#presetFormatting').value = '';
   $('#presetAdvanced').value = '';
-  $('#presetPolicy').value = 'custom_and_vetted';
+  setPolicy('internal_only');
   setOpenDefinition(true);
   hide('#presetStatus');
 }
@@ -543,6 +776,22 @@ $('#downloadJai').onclick = () =>
 $('#presetOpenDefinition').querySelectorAll('button').forEach(btn =>
   btn.onclick = () => setOpenDefinition(btn.dataset.value === 'true')
 );
+
+
+$('#jaiRatingPicker').querySelectorAll('button').forEach(button =>
+  button.onclick = () => setRating(button.dataset.value)
+);
+
+$('#presetPolicyPicker').querySelectorAll('button').forEach(button =>
+  button.onclick = () => setPolicy(button.dataset.value)
+);
+
+$('#addInitialMessage').onclick = () => addInitialMessage('');
+
+renderJaiTagPicker();
+setRating('safe');
+setPolicy('internal_only');
+refreshInitialMessageRows();
 
 $('#savePreset').onclick = savePreset;
 $('#newPreset').onclick = clearPresetForm;

@@ -67,11 +67,17 @@
 </div>
               <label class="full">Personality <span class="required">*</span><textarea id="jaiPersonality" required placeholder="Personality, traits, behavior, speech style…"></textarea></label>
               <label class="full">Scenario <span class="optional">optional</span><textarea id="jaiScenario" placeholder="Roleplay setting and circumstances…"></textarea></label>
-              <label class="full">Initial Message <span class="required">*</span>
-                <span class="field-help">Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></span>
-                <textarea id="jaiInitialMessage" class="message" required placeholder="The character's first message…"></textarea>
-              </label>
-              <label class="full">Example Dialogs <span class="optional">optional</span><textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.
+              <div class="field-label full">Initial Messages <span class="required">*</span>
+  <span class="field-help">Multiple initial messages are exported as separate entries in <code>starting_scenarios</code>. Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></span>
+  <div id="initialMessages" class="initial-messages">
+    <div class="initial-message-row">
+      <div class="initial-message-head"><span class="initial-message-title">Initial Message 1</span><button type="button" class="ghost remove-message" data-remove-message hidden>Remove</button></div>
+      <textarea class="message initial-message-input" required placeholder="The character's first message…"></textarea>
+    </div>
+  </div>
+  <button type="button" id="addInitialMessage" class="ghost add-message">+ Add Message</button>
+</div>
+<label class="full">Example Dialogs <span class="optional">optional</span><textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.
 {{user}}: Hi."></textarea></label>
 <div class="field-label full">Bot Rating <span class="required">*</span>
   <div id="jaiRatingPicker" class="pill-switch rating-switch" role="radiogroup" aria-label="Bot rating">

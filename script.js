@@ -771,6 +771,91 @@ $('#presetOpenDefinition').querySelectorAll('button').forEach(btn =>
 );
 
 
+
+const ACCESS_KEY = 'ct002_accessibility';
+
+function getAccessibilitySettings() {
+  try {
+    const raw = localStorage.getItem(ACCESS_KEY);
+    const value = raw ? JSON.parse(raw) : {};
+    return {
+      textSize: Math.min(150, Math.max(100, Number(value.textSize) || 100)),
+      highContrast: value.highContrast === true,
+      reduceMotion: value.reduceMotion === true
+    };
+  } catch {
+    return {textSize:100, highContrast:false, reduceMotion:false};
+  }
+}
+
+function applyAccessibility(settings) {
+  document.documentElement.style.setProperty('--access-scale', String(settings.textSize / 100));
+  document.documentElement.classList.toggle('high-contrast', settings.highContrast);
+  document.documentElement.classList.toggle('reduce-motion', settings.reduceMotion);
+
+  $('#textSizeSlider').value = String(settings.textSize);
+  $('#textSizeValue').textContent = settings.textSize + '%';
+
+  $$('#highContrastSwitch button').forEach(button => {
+    const active = button.dataset.value === String(settings.highContrast);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+
+  $$('#reduceMotionSwitch button').forEach(button => {
+    const active = button.dataset.value === String(settings.reduceMotion);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function saveAccessibility(settings) {
+  localStorage.setItem(ACCESS_KEY, JSON.stringify(settings));
+  applyAccessibility(settings);
+}
+
+function updateAccessibility(partial) {
+  saveAccessibility({...getAccessibilitySettings(), ...partial});
+}
+
+function openAccessibility() {
+  $('#accessibilityModal').hidden = false;
+  document.body.classList.add('modal-open');
+  $('#accessibilityClose').focus();
+}
+
+function closeAccessibility() {
+  $('#accessibilityModal').hidden = true;
+  document.body.classList.remove('modal-open');
+}
+
+$('#accessibilityOpen').onclick = openAccessibility;
+$('#accessibilityClose').onclick = closeAccessibility;
+
+$('#accessibilityModal').addEventListener('click', event => {
+  if (event.target === $('#accessibilityModal')) closeAccessibility();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('#accessibilityModal').hidden) closeAccessibility();
+});
+
+$('#textSizeSlider').oninput = event =>
+  updateAccessibility({textSize: Number(event.target.value)});
+
+$('#highContrastSwitch').querySelectorAll('button').forEach(button =>
+  button.onclick = () => updateAccessibility({highContrast: button.dataset.value === 'true'})
+);
+
+$('#reduceMotionSwitch').querySelectorAll('button').forEach(button =>
+  button.onclick = () => updateAccessibility({reduceMotion: button.dataset.value === 'true'})
+);
+
+$('#accessibilityReset').onclick = () =>
+  saveAccessibility({textSize:100, highContrast:false, reduceMotion:false});
+
+applyAccessibility(getAccessibilitySettings());
+
 $('#jaiRatingPicker').querySelectorAll('button').forEach(button =>
   button.onclick = () => setRating(button.dataset.value)
 );

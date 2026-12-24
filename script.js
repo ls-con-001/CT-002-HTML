@@ -819,13 +819,19 @@ function updateAccessibility(partial) {
 }
 
 function openAccessibility() {
-  $('#accessibilityModal').hidden = false;
+  const modal = $('#accessibilityModal');
+  if (!modal) return;
+  modal.hidden = false;
+  modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('modal-open');
   $('#accessibilityClose').focus();
 }
 
 function closeAccessibility() {
-  $('#accessibilityModal').hidden = true;
+  const modal = $('#accessibilityModal');
+  if (!modal) return;
+  modal.hidden = true;
+  modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-open');
 }
 
@@ -854,6 +860,8 @@ $('#reduceMotionSwitch').querySelectorAll('button').forEach(button =>
 $('#accessibilityReset').onclick = () =>
   saveAccessibility({textSize:100, highContrast:false, reduceMotion:false});
 
+$('#accessibilityModal').hidden = true;
+$('#accessibilityModal').setAttribute('aria-hidden', 'true');
 applyAccessibility(getAccessibilitySettings());
 
 $('#jaiRatingPicker').querySelectorAll('button').forEach(button =>

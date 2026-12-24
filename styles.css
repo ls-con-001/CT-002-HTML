@@ -663,3 +663,98 @@ html.reduce-motion *::after {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+
+/* ===== Screenshot-specific layout corrections ===== */
+
+/* JAI tag picker: full-width container, compact three-column button matrix. */
+#jaiTagPicker {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: stretch;
+  align-items: start;
+}
+
+#jaiTagPicker .tag-choice {
+  width: 100%;
+  background: rgba(16, 24, 42, .92);
+  border-color: rgba(255, 191, 0, .18);
+  color: var(--starlight);
+}
+
+#jaiTagPicker .tag-choice:hover,
+#jaiTagPicker .tag-choice:focus-visible {
+  background: rgba(37, 36, 74, .95);
+  border-color: var(--amber);
+  color: var(--gold);
+}
+
+#jaiTagPicker .tag-choice.active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--void);
+}
+
+/* Initial message: full-width editor, with Add Message directly underneath. */
+#initialMessages {
+  width: 100%;
+}
+
+#initialMessages .initial-message-row {
+  width: 100%;
+}
+
+#initialMessages .initial-message-input {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+#addInitialMessage {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+/* Preset Name + External Model Policy share the same top row cleanly. */
+.preset-name,
+.preset-policy {
+  width: 100%;
+  min-width: 0;
+}
+
+.preset-policy {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.preset-policy .policy-switch {
+  width: 100%;
+}
+
+/* Keep the policy choices visually matched to the JAI rating pills. */
+.policy-switch button.active {
+  background: var(--amber);
+  color: var(--void);
+}
+
+/* Mobile: the wide containers remain full width while their controls stack. */
+@media (max-width: 780px) {
+  #jaiTagPicker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .preset-name,
+  .preset-policy {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  #jaiTagPicker {
+    grid-template-columns: 1fr;
+  }
+}

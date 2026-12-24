@@ -19,27 +19,56 @@ function escapeHtml(v) {
 }
 
 function markdownToJaiHtml(markdown) {
-  let t = String(markdown ?? '').replace(/\r/g, ''), blocks = [];
-  t = t.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, c) => {
-    const key = `\u0000CB${blocks.length}\u0000`;
-    blocks.push(`<pre><code>${escapeHtml(c.replace(/\n$/, ''))}</code></pre>`);
-    return key;
+  let text = String(markdown ?? '').replace(/\r/g, '');
+  const codeBlocks = [];
+  text = text.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, content) => {
+    const token = '\\u0000CODE' + codeBlocks.length + '\\u0000';
+    codeBlocks.push('<pre><code>' + escapeHtml(content.replace(/\n$/, '')) + '</code></pre>');
+    return token;
   });
-  t = escapeHtml(t)
-    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+  text = escapeHtml(text)
+    .replace(/\[\[(.+?)\]\]\((https:\/\/saucepan\.ai\/[^)\s]+)\)/g, '<p><a rel="noopener noreferrer" href="$2" target="_blank">$1</a></p>')
+    .replace(/\[(.+?)\]\((https?:\/\/[^)\s]+)\)/g, '<a rel="noopener noreferrer" href="$2" target="_blank">$1</a>')
+    .replace(/>!([^!\n]+)!</g, '<span style="background-color: rgb(219, 172, 20); color: inherit;">$1</span>')
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
+    .replace(/__([^_\n]+)__/g, '<em>$1</em>')
     .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
-    .replace(/(^|[^_])_([^_\n]+)_(?!_)/g, '$1<em>$2</em>');
-  let result = t.split(/\n{2,}/).map(block =>
-    /^\u0000CB\d+\u0000$/.test(block.trim())
-      ? block.trim()
-      : `<p>${block.replace(/\n/g, '<br>')}</p>`
-  ).join('\n');
-  blocks.forEach((html, i) => result = result.replace(`\u0000CB${i}\u0000`, html));
+    .replace(/_([^_\n]+)_/g, '<u>$1</u>')
+    .replace(/~([^~\n]+)~/g, '<del>$1</del>');
+  const lines = text.split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i].trimEnd();
+    if (!line.trim()) { i++; continue; }
+    let m = /^>>(.+?)<<$/.exec(line.trim());
+    if (m) { out.push('<p style="text-align: center;">' + m[1] + '</p>'); i++; continue; }
+    m = /^>>(.+?)>>$/.exec(line.trim());
+    if (m) { out.push('<p style="text-align: right;">' + m[1] + '</p>'); i++; continue; }
+    m = /^<<(.+?)<<$/.exec(line.trim());
+    if (m) { out.push('<p style="text-align: left;">' + m[1] + '</p>'); i++; continue; }
+    m = /^(#{1,6})\s+(.+)$/.exec(line.trim());
+    if (m) { const level=m[1].length; out.push('<h'+level+'>'+m[2]+'</h'+level+'>'); i++; continue; }
+    m = /^-#\s+(.+)$/.exec(line.trim());
+    if (m) { out.push('<p><small>'+m[1]+'</small></p>'); i++; continue; }
+    m = /^>\s?(.+)$/.exec(line.trim());
+    if (m) { out.push('<blockquote>'+m[1]+'</blockquote>'); i++; continue; }
+    if (/^[-*]\s+/.test(line.trim())) {
+      const items=[]; while(i<lines.length && /^[-*]\s+/.test(lines[i].trim())) { items.push('<li>'+lines[i].trim().replace(/^[-*]\s+/, '')+'</li>'); i++; }
+      out.push('<ul>'+items.join('')+'</ul>'); continue;
+    }
+    if (/^\d+\.\s+/.test(line.trim())) {
+      const items=[]; while(i<lines.length && /^\d+\.\s+/.test(lines[i].trim())) { items.push('<li>'+lines[i].trim().replace(/^\d+\.\s+/, '')+'</li>'); i++; }
+      out.push('<ol>'+items.join('')+'</ol>'); continue;
+    }
+    const para=[line]; i++;
+    while(i<lines.length && lines[i].trim() && !/^(#{1,6})\s+/.test(lines[i].trim()) && !/^-#\s+/.test(lines[i].trim()) && !/^>\s?/.test(lines[i].trim()) && !/^[-*]\s+/.test(lines[i].trim()) && !/^\d+\.\s+/.test(lines[i].trim()) && !/^>>.*>>$/.test(lines[i].trim()) && !/^<<.*<<$/.test(lines[i].trim())) { para.push(lines[i].trimEnd()); i++; }
+    out.push('<p>'+para.join('<br>')+'</p>');
+  }
+  let result=out.join('\n');
+  codeBlocks.forEach((html,index)=>{ result=result.replace('\\u0000CODE'+index+'\\u0000',html); });
   return result;
 }
-
 function notice(id, msg) {
   $(id).textContent = msg;
   $(id).hidden = false;
@@ -493,16 +522,12 @@ function introPairs(o) {
 
 function sauceToJai(o) {
   const intros = introPairs(o);
+  const saucepanTags = Array.isArray(o.tags) ? o.tags : tags(o.tags);
   return {
-    image: image(o),
     title: clean(o.name || o.display_name),
     chatName: clean(o.display_name || o.name),
-    bio: clean(o.full_description),
-    tags: (Array.isArray(o.tags) ? o.tags : tags(o.tags))
-      .map(String)
-      .slice(0, 10)
-      .map(tag => SAUCEPAN_TO_JAI[tag] || tag)
-      .join(', '),
+    bio: markdownToJaiHtml(o.full_description || ''),
+    tags: saucepanTags.map(String).slice(0, 10).map(tag => SAUCEPAN_TO_JAI[tag] || tag).join(', '),
     personality: clean(o.card),
     scenario: intros.map(x => x.title).filter(Boolean).join('\n'),
     initialMessages: intros.map(x => x.message),
@@ -543,39 +568,30 @@ function renderJai(j) {
   state.jaiObj = j;
   const root = $('#jaiOutputFields');
   root.innerHTML = '';
-
   [
-    ['Image', j.image],
     ['Title', j.title],
     ['Chat Name', j.chatName],
     ['Bio', j.bio],
     ['Tags', j.tags],
     ['Personality', j.personality],
     ['Scenario', j.scenario],
-    ...j.initialMessages.map((message, i) => [`Initial Message${j.initialMessages.length > 1 ? ` ${i + 1}` : ''}`, message]),
+    ...j.initialMessages.map((message, i) => ['Initial Message' + (j.initialMessages.length > 1 ? ' ' + (i + 1) : ''), message]),
     ['Example Dialogs', j.exampleDialogs]
-  ].forEach(([name, value]) =>
-    root.appendChild(field(name, value, ['Bio', 'Personality', 'Scenario', 'Example Dialogs'].includes(name) || name.startsWith('Initial Message')))
-  );
-
-  $('#jaiJsonOutput').value = JSON.stringify(jaiV2(j), null, 2);
+  ].forEach(([name,value]) => root.appendChild(field(name,value,['Bio','Personality','Scenario','Example Dialogs'].includes(name) || name.startsWith('Initial Message'))));
   $('#jaiResult').hidden = false;
 }
 
 function copyJaiText(j) {
-  const parts = [
-    `Image: ${j.image}`,
-    `Title: ${j.title}`,
-    `Chat Name: ${j.chatName}`,
-    `Bio:\n${j.bio}`,
-    `Tags: ${j.tags}`,
-    `Personality:\n${j.personality}`,
-    `Scenario:\n${j.scenario}`
+  const parts=[
+    'Title: '+j.title,
+    'Chat Name: '+j.chatName,
+    'Bio:\n'+j.bio,
+    'Tags: '+j.tags,
+    'Personality:\n'+j.personality,
+    'Scenario:\n'+j.scenario
   ];
-  j.initialMessages.forEach((message, i) => {
-    parts.push(`Initial Message${j.initialMessages.length > 1 ? ` ${i + 1}` : ''}:\n${message}`);
-  });
-  parts.push(`Example Dialogs:\n${j.exampleDialogs}`);
+  j.initialMessages.forEach((message,i)=>parts.push('Initial Message'+(j.initialMessages.length>1?' '+(i+1):'')+':\n'+message));
+  parts.push('Example Dialogs:\n'+j.exampleDialogs);
   return parts.join('\n\n');
 }
 
@@ -747,8 +763,8 @@ $('#copyJai').onclick = () => {
   if (state.jaiObj) copy(copyJaiText(state.jaiObj));
 };
 
-$('#downloadJai').onclick = () =>
-  state.jaiObj && download('janitorai-character-card-v2.json', JSON.stringify(jaiV2(state.jaiObj), null, 2));
+$('#downloadJaiText').onclick = () =>
+  state.jaiObj && download('janitorai-fields.txt', copyJaiText(state.jaiObj), 'text/plain');
 
 $('#presetOpenDefinition').querySelectorAll('button').forEach(btn =>
   btn.onclick = () => setOpenDefinition(btn.dataset.value === 'true')

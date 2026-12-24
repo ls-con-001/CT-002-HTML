@@ -822,6 +822,7 @@ function openAccessibility() {
   const modal = $('#accessibilityModal');
   if (!modal) return;
   modal.hidden = false;
+  modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('modal-open');
   $('#accessibilityClose').focus();
@@ -831,6 +832,7 @@ function closeAccessibility() {
   const modal = $('#accessibilityModal');
   if (!modal) return;
   modal.hidden = true;
+  modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-open');
 }
@@ -861,6 +863,7 @@ $('#accessibilityReset').onclick = () =>
   saveAccessibility({textSize:100, highContrast:false, reduceMotion:false});
 
 $('#accessibilityModal').hidden = true;
+$('#accessibilityModal').classList.remove('is-open');
 $('#accessibilityModal').setAttribute('aria-hidden', 'true');
 applyAccessibility(getAccessibilitySettings());
 

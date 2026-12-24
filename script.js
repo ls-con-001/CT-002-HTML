@@ -208,7 +208,7 @@ function updateJaiTagPicker() {
 function extractSaucepanImageId(value) {
   const text = clean(value);
   if (!text) return null;
-  const matches = text.match(/\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/ig) || [];
+  const matches = text.match(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/ig) || [];
   return matches[0] || null;
 }
 

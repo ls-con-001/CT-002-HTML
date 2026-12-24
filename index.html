@@ -48,19 +48,46 @@
           </div>
           <form id="jaiForm" novalidate>
             <div class="field-grid">
-              <label class="full">Image <span class="optional">optional · URL</span><input id="jaiImage" type="url" placeholder="https://…"/></label>
+              <label class="full field-with-help">Image
+  <span class="optional">optional · Saucepan Image Library ID</span>
+  <span class="inline-help">
+    <span class="help-icon" tabindex="0" aria-label="Image ID help">?</span>
+    <span class="help-tooltip">Upload your image in <strong>Creator Hub &gt; Image Library</strong>, open the image, then scroll down and copy one of the provided Image Links. They may look like <code>![caption](09c04b7a-dc19-4c7f-ce65-be21474bc500)</code>, <code>&lt;img src="09c04b7a-dc19-4c7f-ce65-be21474bc500" alt="" /&gt;</code>, or <code>.bg-image { background-image: url('09c04b7a-dc19-4c7f-ce65-be21474bc500'); }</code>. Paste the link here; the converter extracts the UUID only and writes it as Saucepan's image ID.</span>
+  </span>
+  <input id="jaiImage" type="text" inputmode="text" placeholder="Paste a Saucepan Image Link or UUID…"/>
+</label>
               <label>Title <span class="required">*</span><input id="jaiTitle" required placeholder="Character preview title"/></label>
               <label>Chat Name <span class="optional">optional</span><input id="jaiChatName" placeholder="Name shown in chat"/></label>
               <label class="full">Bio <span class="required">*</span><textarea id="jaiBio" required placeholder="Character bio…"></textarea></label>
-              <label>Tags <span class="required">*</span><input id="jaiTags" required placeholder="male, angst, romance, …"/></label>
+              <div class="field-label full">JanitorAI Tags <span class="required">*</span>
+  <span class="field-help">Choose up to 10 tags. Click to select; click again to remove.</span>
+  <input id="jaiTags" type="hidden" value="" />
+  <div id="jaiTagMeta" class="picker-meta">0 / 10 selected</div>
+  <div id="jaiTagPicker" class="tag-picker" aria-label="JanitorAI tags"></div>
+</div>
               <label class="full">Personality <span class="required">*</span><textarea id="jaiPersonality" required placeholder="Personality, traits, behavior, speech style…"></textarea></label>
               <label class="full">Scenario <span class="optional">optional</span><textarea id="jaiScenario" placeholder="Roleplay setting and circumstances…"></textarea></label>
-              <label class="full">Initial Message <span class="required">*</span>
-                <span class="field-help">Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></span>
-                <textarea id="jaiInitialMessage" class="message" required placeholder="The character's first message…"></textarea>
-              </label>
-              <label class="full">Example Dialogs <span class="optional">optional</span><textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.
+              <div class="field-label full">Initial Messages <span class="required">*</span>
+  <span class="field-help">Multiple initial messages are exported as separate entries in <code>starting_scenarios</code>. Markdown supported: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></span>
+  <div id="initialMessages" class="initial-messages">
+    <div class="initial-message-row">
+      <div class="initial-message-head"><span class="initial-message-title">Initial Message 1</span><button type="button" class="ghost remove-message" data-remove-message hidden>Remove</button></div>
+      <textarea class="message initial-message-input" required placeholder="The character's first message…"></textarea>
+    </div>
+  </div>
+  <button type="button" id="addInitialMessage" class="ghost add-message">+ Add Message</button>
+</div>
+<label class="full">Example Dialogs <span class="optional">optional</span><textarea id="jaiExampleDialogs" placeholder="{{char}}: Hello.
 {{user}}: Hi."></textarea></label>
+<div class="field-label full">Bot Rating <span class="required">*</span>
+  <div id="jaiRatingPicker" class="pill-switch rating-switch" role="radiogroup" aria-label="Bot rating">
+    <button type="button" data-value="safe" class="active" role="radio" aria-checked="true">Safe</button>
+    <button type="button" data-value="mature" role="radio" aria-checked="false">Mature</button>
+    <button type="button" data-value="explicit" role="radio" aria-checked="false">Explicit</button>
+  </div>
+  <input id="jaiRating" type="hidden" value="safe" />
+  <span id="jaiRatingHint" class="choice-hint">The character does not contain sexual themes and descriptions in it's coding</span>
+</div>
             </div>
             <div class="field-grid preset-convert-row">
               <label class="full">Saucepan Preset <span class="optional">optional · applied to the final JSON</span>
@@ -101,7 +128,15 @@
           <div class="notice persistent-warning">⚠️ Presets use this browser's local storage. Clearing site/browser data can remove them. They are not uploaded or synced anywhere.</div>
           <div class="field-grid">
             <label class="preset-name">Preset Name <span class="required">*</span><input id="presetName" placeholder="e.g. Longform RP"/></label>
-            <label class="preset-policy">External Model Policy<select id="presetPolicy"><option value="internal_only">Native Models Only</option><option value="custom_and_vetted">Vetted Providers</option><option value="vetted_only">Custom Providers</option></select></label>
+            <div class="field-label preset-policy">External Model Policy <span class="required">*</span>
+  <div id="presetPolicyPicker" class="pill-switch policy-switch" role="radiogroup" aria-label="External model policy">
+    <button type="button" data-value="internal_only" class="active" role="radio" aria-checked="true">Saucepan Only</button>
+    <button type="button" data-value="custom_and_vetted" role="radio" aria-checked="false">Approved External Providers Allowed</button>
+    <button type="button" data-value="vetted_only" role="radio" aria-checked="false">All External Providers Allowed</button>
+  </div>
+  <input id="presetPolicy" type="hidden" value="internal_only" />
+  <span id="presetPolicyHint" class="choice-hint">People can only use Saucepan models with this character</span>
+</div>
             <label class="full">Formatting Instructions <span class="optional">optional</span><textarea id="presetFormatting" placeholder="Optional response format instructions…"></textarea></label>
             <label class="full">Advanced Prompt <span class="optional">optional</span><textarea id="presetAdvanced" placeholder="Optional advanced prompt…"></textarea></label>
             <div class="field-label">Open Definition<div class="pill-switch" id="presetOpenDefinition" role="group" aria-label="Open Definition"><button type="button" data-value="true" class="active">Yes</button><button type="button" data-value="false">No</button></div></div>

@@ -69,110 +69,69 @@ function download(name, text, type = 'application/json') {
   setTimeout(() => URL.revokeObjectURL(u), 500);
 }
 
-// Source: jai2saucepan_tags.md. Rows without a direct Saucepan counterpart are omitted.
-const JAI_TO_SAUCEPAN_TAGS = Object.freeze({
-  'male': '♂ Male',
-  'female': '♀ Female',
-  'trans': '🏳️‍⚧️ Trans',
-  'dominant': '⛓️ Dominant',
-  'submissive': '🙇 Submissive',
-  'switch': '🌗 Switch',
-  'oc': '🧑‍🎨 OC',
-  'smut': '❤️‍🔥 Smut',
-  'game': '🎮 Game',
-  'anime': '📺 Anime',
-  'non-human': '🦄 Non-human',
-  'anypov': '👤 AnyPOV',
-  'malepov': '👨 MalePOV',
-  'fempov': '👩 FemPOV',
-  'dead dove': '🕊️🗡️ Dead Dove',
-  'fluff': '❤️‍🩹 Fluff',
-  'multiple': '👥 Ensemble Cast',
-  'magical': '🔮 Magical',
-  'villain': '🦹‍♂️ Villain',
-  'mlm': '👨‍❤️‍👨 Gay (M4M)',
-  'wlw': '👩‍❤️‍👩 Lesbian (W4W)',
-  'scenario': '🪢 Premise',
-  'hero': '🦸 Hero',
-  'angst': '💔 Angst',
-  'royalty': '👑 Royalty',
-  'monster': '👹 Monster',
-  'historical': '🕰️ Historical',
-  'enemies to lovers': '⚔️ Enemies to Lovers',
-  'furry': '🐺 Furry',
-  'demi-human': '🧬 Demi-human',
-  'giant': '🧖 Giant',
-  'non-binary': '🌈 Non-binary',
-  'rpg': '🎮 Interactive RPG',
-  'horror': '🔦 Horror',
-  'monster girl': '👧 Monster Girl',
-  'robot': '🤖 Robot',
-  'comedy': '😂 Comedy',
-  'vampire': '🧛 Vampire',
-  'books': '📚 Books',
-  'alien': '👽 Alien',
-  'detective': '🕵️ Detective',
-  'elf': '🧝‍♀️ Elf',
-  'political': '📜 Politics',
-  'religion': '⛪ Religion',
-  'sci-fi': '🛸 Sci-Fi',
-  'philosophical': '📙 Philosophy',
-  'assistant': '📚 Assistant/Secretary'
-});
+// Source: ls-vault/Assets/Research/Compiled Documents/JanitorAI/jai_tags.md.
+// Limited and Limitless are intentionally excluded because they are JAI-only.
+const JAI_TAG_DEFINITIONS = Object.freeze([
+  {key:'male', label:'Male', saucepan:'male'},
+  {key:'female', label:'Female', saucepan:'female'},
+  {key:'trans', label:'Trans', saucepan:'trans'},
+  {key:'dominant', label:'Dominant', saucepan:'dom'},
+  {key:'submissive', label:'Submissive', saucepan:'sub'},
+  {key:'switch', label:'Switch', saucepan:'switch'},
+  {key:'fictional', label:'Fictional', saucepan:null},
+  {key:'oc', label:'OC', saucepan:'oc'},
+  {key:'smut', label:'Smut', saucepan:'smut'},
+  {key:'game', label:'Game', saucepan:'game'},
+  {key:'anime', label:'Anime', saucepan:'anime'},
+  {key:'non-human', label:'Non-Human', saucepan:'non_human'},
+  {key:'anypov', label:'AnyPOV', saucepan:'any_pov'},
+  {key:'malepov', label:'MalePOV', saucepan:'male_pov'},
+  {key:'femalepov', label:'FemalePOV', saucepan:'fem_pov'},
+  {key:'dead dove', label:'Dead Dove', saucepan:'dead_dove'},
+  {key:'fluff', label:'Fluff', saucepan:'fluff'},
+  {key:'multiple', label:'Multiple', saucepan:'multiple'},
+  {key:'magical', label:'Magical', saucepan:'magical'},
+  {key:'villain', label:'Villain', saucepan:'villain'},
+  {key:'mlm', label:'MLM', saucepan:'mlm'},
+  {key:'wlw', label:'WLW', saucepan:'wlw'},
+  {key:'scenario', label:'Scenario', saucepan:'scenario'},
+  {key:'hero', label:'Hero', saucepan:'hero'},
+  {key:'angst', label:'Angst', saucepan:'angst'},
+  {key:'royalty', label:'Royalty', saucepan:'royalty'},
+  {key:'monster', label:'Monster', saucepan:'monster'},
+  {key:'historical', label:'Historical', saucepan:'historical'},
+  {key:'enemies to lovers', label:'Enemies to Lovers', saucepan:'enemies_to_lovers'},
+  {key:'non-english', label:'Non-English', saucepan:null},
+  {key:'furry', label:'Furry', saucepan:'furry'},
+  {key:'demi-human', label:'Demi-Human', saucepan:'demi_human'},
+  {key:'giant', label:'Giant', saucepan:'giant'},
+  {key:'non-binary', label:'Non-Binary', saucepan:'non_binary'},
+  {key:'rpg', label:'RPG', saucepan:'interactive_rpg'},
+  {key:'horror', label:'Horror', saucepan:'horror'},
+  {key:'monster girl', label:'Monster Girl', saucepan:'monster_girl'},
+  {key:'robot', label:'Robot', saucepan:'robot'},
+  {key:'comedy', label:'Comedy', saucepan:'comedy'},
+  {key:'vampire', label:'Vampire', saucepan:'vampire'},
+  {key:'books', label:'Books', saucepan:'books'},
+  {key:'pokemon', label:'Pokemon', saucepan:null},
+  {key:'alien', label:'Alien', saucepan:'alien'},
+  {key:'detective', label:'Detective', saucepan:'detective'},
+  {key:'elf', label:'Elf', saucepan:'elf'},
+  {key:'political', label:'Political', saucepan:'politics'},
+  {key:'openai', label:'OpenAI', saucepan:null},
+  {key:'religion', label:'Religion', saucepan:'religion'},
+  {key:'sci-fi', label:'Sci-Fi', saucepan:'sci_fi'},
+  {key:'philosophical', label:'Philosophical', saucepan:'philosophy'},
+  {key:'assistant', label:'Assistant', saucepan:'assistant'}
+]);
 
-
-const JAI_TO_SAUCEPAN_VALUES = Object.freeze({
-  'male': 'male',
-  'female': 'female',
-  'trans': 'trans',
-  'dominant': 'dom',
-  'submissive': 'sub',
-  'switch': 'switch',
-  'oc': 'oc',
-  'smut': 'smut',
-  'game': 'game',
-  'anime': 'anime',
-  'non-human': 'non_human',
-  'anypov': 'any_pov',
-  'malepov': 'male_pov',
-  'fempov': 'fem_pov',
-  'dead dove': 'dead_dove',
-  'fluff': 'fluff',
-  'multiple': 'multiple',
-  'magical': 'magical',
-  'villain': 'villain',
-  'mlm': 'mlm',
-  'wlw': 'wlw',
-  'scenario': 'scenario',
-  'hero': 'hero',
-  'angst': 'angst',
-  'royalty': 'royalty',
-  'monster': 'monster',
-  'historical': 'historical',
-  'enemies to lovers': 'enemies_to_lovers',
-  'furry': 'furry',
-  'demi-human': 'demi_human',
-  'giant': 'giant',
-  'non-binary': 'non_binary',
-  'rpg': 'interactive_rpg',
-  'horror': 'horror',
-  'monster girl': 'monster_girl',
-  'robot': 'robot',
-  'comedy': 'comedy',
-  'vampire': 'vampire',
-  'books': 'books',
-  'alien': 'alien',
-  'detective': 'detective',
-  'elf': 'elf',
-  'political': 'politics',
-  'religion': 'religion',
-  'sci-fi': 'sci_fi',
-  'philosophical': 'philosophy',
-  'assistant': 'assistant'
-});
-
+const JAI_TAG_BY_KEY = new Map(JAI_TAG_DEFINITIONS.map(def => [def.key, def]));
 const SAUCEPAN_TO_JAI = Object.freeze(
-  Object.fromEntries(Object.entries(JAI_TO_SAUCEPAN_VALUES).map(([jai, sauce]) => [sauce, JAI_TO_SAUCEPAN_TAGS[jai] || jai]))
+  Object.fromEntries(
+    JAI_TAG_DEFINITIONS
+      .filter(def => def.saucepan)
+      .map(def => [def.saucepan, def.label])
+  )
 );
 
 const RATING_HINTS = Object.freeze({
@@ -182,9 +141,9 @@ const RATING_HINTS = Object.freeze({
 });
 
 const RATING_FLAGS = Object.freeze({
-  safe: {sus: false, very_sus: false},
-  mature: {sus: true, very_sus: false},
-  explicit: {sus: true, very_sus: true}
+  safe: {sus:false, very_sus:false},
+  mature: {sus:true, very_sus:false},
+  explicit: {sus:true, very_sus:true}
 });
 
 const POLICY_HINTS = Object.freeze({
@@ -193,29 +152,21 @@ const POLICY_HINTS = Object.freeze({
   vetted_only: "People can only use custom API's and models with this character"
 });
 
-const JAI_PICKER_DEFINITIONS = Object.freeze(
-  Object.keys(JAI_TO_SAUCEPAN_TAGS).map(key => ({
-    key,
-    label: key === 'anypov' ? 'AnyPOV' :
-      key === 'malepov' ? 'MalePOV' :
-      key === 'fempov' ? 'FemPOV' :
-      key.split(' ').map(part => part ? part[0].toUpperCase() + part.slice(1) : part).join(' ')
-  }))
-);
-
 const selectedJaiTags = new Set();
 
 function renderJaiTagPicker() {
   const root = $('#jaiTagPicker');
   if (!root) return;
   root.innerHTML = '';
-  JAI_PICKER_DEFINITIONS.forEach(def => {
+
+  JAI_TAG_DEFINITIONS.forEach(def => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tag-choice';
     button.dataset.tagKey = def.key;
     button.textContent = def.label;
     button.setAttribute('aria-pressed', String(selectedJaiTags.has(def.key)));
+
     button.onclick = () => {
       if (selectedJaiTags.has(def.key)) {
         selectedJaiTags.delete(def.key);
@@ -226,25 +177,30 @@ function renderJaiTagPicker() {
         }
         selectedJaiTags.add(def.key);
       }
-      $('#jaiTags').value = JAI_PICKER_DEFINITIONS
+
+      $('#jaiTags').value = JAI_TAG_DEFINITIONS
         .filter(item => selectedJaiTags.has(item.key))
         .map(item => item.label)
         .join(', ');
+
       updateJaiTagPicker();
       hide('#jaiStatus');
     };
+
     root.appendChild(button);
   });
+
   updateJaiTagPicker();
 }
 
 function updateJaiTagPicker() {
-  $('#jaiTagPicker .tag-choice').forEach(button => {
+  $$('#jaiTagPicker .tag-choice').forEach(button => {
     const active = selectedJaiTags.has(button.dataset.tagKey);
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
     button.disabled = !active && selectedJaiTags.size >= 10;
   });
+
   const meta = $('#jaiTagMeta');
   if (meta) meta.textContent = selectedJaiTags.size + ' / 10 selected';
 }
@@ -260,11 +216,13 @@ function setRating(value) {
   const next = RATING_FLAGS[value] ? value : 'safe';
   state.botRating = next;
   $('#jaiRating').value = next;
-  $('#jaiRatingPicker button').forEach(button => {
+
+  $$('#jaiRatingPicker button').forEach(button => {
     const active = button.dataset.value === next;
     button.classList.toggle('active', active);
     button.setAttribute('aria-checked', String(active));
   });
+
   $('#jaiRatingHint').textContent = RATING_HINTS[next];
 }
 
@@ -272,22 +230,24 @@ function setPolicy(value) {
   const next = POLICY_HINTS[value] ? value : 'internal_only';
   state.externalModelPolicy = next;
   $('#presetPolicy').value = next;
-  $('#presetPolicyPicker button').forEach(button => {
+
+  $$('#presetPolicyPicker button').forEach(button => {
     const active = button.dataset.value === next;
     button.classList.toggle('active', active);
     button.setAttribute('aria-checked', String(active));
   });
+
   $('#presetPolicyHint').textContent = POLICY_HINTS[next];
 }
 
 function getInitialMessages() {
-  return $('#initialMessages .initial-message-input')
+  return $$('#initialMessages .initial-message-input')
     .map(input => clean(input.value))
     .filter(Boolean);
 }
 
 function refreshInitialMessageRows() {
-  const rows = $('#initialMessages .initial-message-row');
+  const rows = $$('#initialMessages .initial-message-row');
   rows.forEach((row, index) => {
     row.querySelector('.initial-message-title').textContent = 'Initial Message ' + (index + 1);
     const remove = row.querySelector('[data-remove-message]');
@@ -295,7 +255,7 @@ function refreshInitialMessageRows() {
   });
 }
 
-function addInitialMessage(value) {
+function addInitialMessage(value = '') {
   const root = $('#initialMessages');
   const row = document.createElement('div');
   row.className = 'initial-message-row';
@@ -305,11 +265,14 @@ function addInitialMessage(value) {
       '<button type="button" class="ghost remove-message" data-remove-message>Remove</button>' +
     '</div>' +
     '<textarea class="message initial-message-input" required placeholder="Alternative opening message…"></textarea>';
-  row.querySelector('.initial-message-input').value = value || '';
+
+  row.querySelector('.initial-message-input').value = value;
+
   row.querySelector('[data-remove-message]').onclick = () => {
     row.remove();
     refreshInitialMessageRows();
   };
+
   root.appendChild(row);
   refreshInitialMessageRows();
 }
@@ -317,15 +280,20 @@ function addInitialMessage(value) {
 function setSelectedJaiTags(values) {
   selectedJaiTags.clear();
   const list = Array.isArray(values) ? values : tags(values);
+
   list.forEach(value => {
     const norm = String(value).trim().toLowerCase();
-    const match = JAI_PICKER_DEFINITIONS.find(def => def.key === norm || def.label.toLowerCase() === norm);
+    const match = JAI_TAG_DEFINITIONS.find(def =>
+      def.key === norm || def.label.toLowerCase() === norm
+    );
     if (match && selectedJaiTags.size < 10) selectedJaiTags.add(match.key);
   });
-  $('#jaiTags').value = JAI_PICKER_DEFINITIONS
+
+  $('#jaiTags').value = JAI_TAG_DEFINITIONS
     .filter(def => selectedJaiTags.has(def.key))
     .map(def => def.label)
     .join(', ');
+
   updateJaiTagPicker();
 }
 
@@ -336,11 +304,20 @@ function convertJaiTagsToSaucepan(value) {
 
   source.forEach(tag => {
     const key = tag.toLowerCase();
-    const mapped = JAI_TO_SAUCEPAN_VALUES[key];
-    if (mapped) {
-      if (!converted.includes(mapped)) converted.push(mapped);
-    } else {
+    const definition = JAI_TAG_BY_KEY.get(key);
+
+    if (!definition) {
       unmapped.push(tag);
+      return;
+    }
+
+    if (!definition.saucepan) {
+      unmapped.push(tag + ' (no direct Saucepan counterpart)');
+      return;
+    }
+
+    if (!converted.includes(definition.saucepan)) {
+      converted.push(definition.saucepan);
     }
   });
 

@@ -19,6 +19,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button id="accessibilityOpen" class="accessibility-button" type="button" aria-haspopup="dialog" aria-controls="accessibilityModal">Accessibility</button>
         <div class="paypal-link">
           <p>Enjoying this tool?</p>
           <a href="https://paypal.me/LatentSpaceNEXUS" class="paypal-button">Support Us</a>
@@ -117,9 +118,11 @@
           <div id="saucepanStatus" class="notice" hidden></div>
         </div>
         <section id="jaiResult" class="result-section" hidden>
-          <div class="panel output-intro"><div><span class="kicker">JANITORAI OUTPUT</span><h2>Converted JAI fields</h2><p>Formatted for the JanitorAI creator fields.</p></div><button id="copyJai" class="primary">Copy JAI Fields</button></div>
+          <div class="panel output-intro">
+            <div><span class="kicker">JANITORAI OUTPUT</span><h2>Converted JAI fields</h2><p>JAI does not support card JSON importing, so the output below is prepared for direct copy/paste into the creator.</p></div>
+            <div class="output-actions"><button id="copyJai" class="primary">Copy All Fields</button><button id="downloadJaiText" class="ghost">Download .txt</button></div>
+          </div>
           <div id="jaiOutputFields" class="output-grid"></div>
-          <div class="panel"><div class="panel-head"><div><span class="kicker">CHARACTER CARD V2</span><h2>JAI JSON</h2></div><button id="downloadJai" class="ghost">Download JSON</button></div><textarea id="jaiJsonOutput" class="codebox" readonly></textarea></div>
         </section>
       </section>
       <section id="presets" class="mode-panel">
@@ -148,8 +151,52 @@
       </section>
     </main>
     <footer>
-      <span>LATENT SPACE</span><span>CT-002-HTML · browser-side conversion</span>
+      <div class="footer-left"><span>LATENT SPACE</span><span>CT-002-HTML · browser-side conversion</span></div>
+      <span class="footer-disclaimer">Latent Space™ is not affiliated with Janitor AI or Saucepan.</span>
     </footer>
+    <div id="accessibilityModal" class="accessibility-modal" hidden aria-labelledby="accessibilityTitle" aria-modal="true" role="dialog">
+      <div class="accessibility-dialog">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">ACCESSIBILITY</span>
+            <h2 id="accessibilityTitle">Display &amp; motion</h2>
+            <p>These settings are saved in this browser and apply across the converter.</p>
+          </div>
+          <button id="accessibilityClose" class="ghost accessibility-close" type="button" aria-label="Close accessibility settings">Close</button>
+        </div>
+
+        <div class="accessibility-setting">
+          <label for="textSizeSlider">Text size <span id="textSizeValue" class="setting-value">100%</span></label>
+          <input id="textSizeSlider" type="range" min="100" max="150" step="5" value="110"/>
+          <div class="range-labels"><span>100%</span><span>150%</span></div>
+        </div>
+
+        <div class="accessibility-setting">
+          <div class="setting-row">
+            <span>High contrast</span>
+            <div id="highContrastSwitch" class="pill-switch" role="group" aria-label="High contrast">
+              <button type="button" data-value="true">On</button>
+              <button type="button" data-value="false" class="active">Off</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="accessibility-setting">
+          <div class="setting-row">
+            <span>Reduce motion</span>
+            <div id="reduceMotionSwitch" class="pill-switch" role="group" aria-label="Reduce motion">
+              <button type="button" data-value="true">On</button>
+              <button type="button" data-value="false" class="active">Off</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="accessibility-actions">
+          <button id="accessibilityReset" class="ghost" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+
     <script src="script.js"></script>
   </body>
 </html>

@@ -53,14 +53,14 @@
               <label class="full field-with-help">Image
   <span class="inline-help">
     <span class="help-icon" tabindex="0" aria-label="Image ID help">?</span>
-    <span class="help-tooltip">Upload your image in <strong>Creator Hub &gt; Image Library</strong>, open the image, then scroll down and copy one of the provided Image Links. They may look like <code>![caption](09c04b7a-dc19-4c7f-ce65-be21474bc500)</code>, <code>&lt;img src="09c04b7a-dc19-4c7f-ce65-be21474bc500" alt="" /&gt;</code>, or <code>.bg-image { background-image: url('09c04b7a-dc19-4c7f-ce65-be21474bc500'); }</code>. Paste the link here; the converter extracts the UUID only and writes it as Saucepan's image ID.</span>
+    <span class="help-tooltip">Upload your image in <strong>Creator Hub &gt; Image Library</strong>, open the image, then scroll down and copy one of the provided Image Links.<br> They may look like <code>![caption](09c04b7a-dc19-4c7f-ce65-be21474bc500)</code>, <br><code>&lt;img src="09c04b7a-dc19-4c7f-ce65-be21474bc500" alt="" /&gt;</code>, or <br><code>.bg-image { background-image: url('09c04b7a-dc19-4c7f-ce65-be21474bc500'); }</code>. <br>Paste the link here; the converter extracts the UUID only and writes it as Saucepan's image ID.</span>
   </span>
   <span class="optional">optional · Saucepan Image Library ID</span>
   <input id="jaiImage" type="text" inputmode="text" placeholder="Paste a Saucepan Image Link or UUID…"/>
 </label>
               <label>Title <span class="required">*</span><input id="jaiTitle" required placeholder="Character preview title"/></label>
               <label>Chat Name <span class="optional">optional</span><input id="jaiChatName" placeholder="Name shown in chat"/></label>
-              <label class="full">Bio <span class="required">*</span><textarea id="jaiBio" required placeholder="Character bio…"></textarea></label>
+              <label class="full">Bio <span class="required">*</span><span class="field-help">Paste rich text only</span><textarea id="jaiBio" required placeholder="Character bio…"></textarea></label>
               <div class="field-label full">JanitorAI Tags <span class="required">*</span>
   <span class="field-help">Choose up to 10 tags. Click to select; click again to remove.</span>
   <input id="jaiTags" type="hidden" value="" />

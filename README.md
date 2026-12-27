@@ -1,12 +1,12 @@
 # Latent Space Character Card Converter — prototype
-This is a prototype based on the current (24/Dec/26) research for:
+This is a prototype based on the current (27/Dec/26) research for:
 
 - JanitorAI / Character Card V2
 - Saucepan
 - the custom documented JAI ↔ Saucepan field mapping
 
 ## What it currently does
-1. Accepts JAI cards
+1. Accepts JAI characters
 2. Translates them into a Saucepan JSON format to be uploaded
 3. Accepts Saucepan JSON files
 4. Translates them into copy paste-able fields to be uploaded to JAI
@@ -19,8 +19,8 @@ This is deliberately a first working prototype, not a claim of complete platform
 - Saucepan portrait/gallery IDs cannot be generated locally. The exporter leaves `portrait_id` null.
 - Platform fields such as advanced prompt, formatting instructions, policies, and model settings are exposed in the output structure but are not guessed from the character source.
 
- V1.4 (24-Dec-2026)
-# CT-002-HTML_v1.4 — JanitorAI ↔ Saucepan Converter
+ V1 (27-Dec-2026)
+# CT-002-HTML_v1 — JanitorAI ↔ Saucepan Converter
 ## JAI2Saucepan
 Fill out each field and hit the convert button to have it delivered in Saucepan json format, copy to your clipboard or download to upload on Saucepan.
 ## Saucepan2JAI

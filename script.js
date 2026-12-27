@@ -818,12 +818,22 @@ function updateAccessibility(partial) {
   saveAccessibility({...getAccessibilitySettings(), ...partial});
 }
 
+// Remember which control opened the dialog so focus can return to it on close.
+let accessibilityOpener = null;
+
+function accessibilityFocusables() {
+  return $$('#accessibilityModal button, #accessibilityModal input, #accessibilityModal [tabindex]:not([tabindex="-1"])')
+    .filter(el => !el.disabled);
+}
+
 function openAccessibility() {
   const modal = $('#accessibilityModal');
   if (!modal) return;
+  accessibilityOpener = document.activeElement;
   modal.hidden = false;
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
+  $('#accessibilityOpen')?.setAttribute('aria-expanded', 'true');
   document.body.classList.add('modal-open');
   $('#accessibilityClose').focus();
 }
@@ -834,7 +844,12 @@ function closeAccessibility() {
   modal.hidden = true;
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
+  $('#accessibilityOpen')?.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('modal-open');
+  if (accessibilityOpener && typeof accessibilityOpener.focus === 'function') {
+    accessibilityOpener.focus();
+  }
+  accessibilityOpener = null;
 }
 
 $('#accessibilityOpen').onclick = openAccessibility;
@@ -844,8 +859,31 @@ $('#accessibilityModal').addEventListener('click', event => {
   if (event.target === $('#accessibilityModal')) closeAccessibility();
 });
 
+// Keyboard handling while the dialog is open: Escape closes it, and Tab / Shift+Tab
+// cycle inside the dialog so focus cannot wander onto the page behind it.
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !$('#accessibilityModal').hidden) closeAccessibility();
+  const modal = $('#accessibilityModal');
+  if (!modal || modal.hidden) return;
+
+  if (event.key === 'Escape') {
+    closeAccessibility();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+
+  const items = accessibilityFocusables();
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+
+  if (event.shiftKey && (active === first || !modal.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 
 $('#textSizeSlider').oninput = event =>
